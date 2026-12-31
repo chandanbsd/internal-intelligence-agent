@@ -138,7 +138,7 @@ erDiagram
 
 - [ ] One command starts everything on a developer's computer. It needs no paid service, and only the sign-in needs the internet.
 - [ ] A script sets up a development tenant with the app registrations and made-up people, for one system or for two. Running it again changes nothing.
-- [ ] Every pull request is built and tested. That includes the access rules against a real database, translation marks, accessibility, vulnerable packages and secrets.
+- [ ] Every pull request is built and tested. That includes the access rules against a real database, every rule that a tool can check, accessibility, vulnerable packages and secrets.
 - [ ] On the development Mac, 28 questions a second for ten minutes and then 80 a second for ten minutes are all answered word by word. That's the average and the peak of 10,000 people. For 95 of 100 questions, our own programs add less than 0.2 seconds before the first word.
 - [ ] Changes reach `main` only through a pull request whose checks pass.
 - [ ] The repository contains no secrets and nothing about the company.
@@ -247,14 +247,17 @@ Not taken: a rule that exists only in our code, where one mistake is enough to b
 Why: nobody can tell for certain which document led an LLM to its answer, only which ones it was given. So from part 4 on, each answer keeps all of them with their exact version, and marks the ones the LLM cited. That's how we find every answer a leaked document may have influenced, and how we hide old answers when someone loses access. Documents behind earlier answers in the conversation count too, because the LLM gets those answers again with a follow-up question. In a test, 2 of 24 follow-up answers repeated a fact from an earlier one without naming its source. The list gets its own table, so nothing saved before has to change.
 Not taken: only the documents the LLM cites, because the others may have influenced the answer as well. Only the full record of each LLM call, because that's one file per answer, and nobody can search hundreds of millions of files for one document.
 
+### D26. What a tool can check, a tool checks
+Why: for an agent, a written rule is only a request. In a test with a local LLM, an Angular component still broke our written rules about four times. The LLM fixed what a check reported, and what the check missed stayed wrong. So each standard names its check, and a second agent reviews every change before the engineer does. Rules for later parts wait until those parts are designed, because they're the likeliest to change, and agents follow an outdated rule too.
+Not taken: written rules alone. All ADRs at once, including those for later parts.
+
 ## Settles
 
-All of these come from the same brainstorm. They go into the decisions pull request together, including those for later parts. While a later part is being designed, it can still challenge them.
+The ADRs, the standards and the design system go into the decisions pull request. What's agreed for later parts becomes an ADR when that part is designed.
 
 **ADRs this part needs**
 
 - One design runs as many systems: every application that should be intelligent gets its own agent, page and data
-- What counts when designs compete, in this order: who may see what, right answers, easy to extend, speed, easy to look after. Cost doesn't decide.
 - Everything is developed and load-tested on one computer first, in containers that Aspire starts with rootless Podman
 - Angular for the app
 - .NET 11 for all services
@@ -274,7 +277,12 @@ All of these come from the same brainstorm. They go into the decisions pull requ
 - Every change saves its audit entry in the same step, and one shared log that nobody can change collects them from all systems
 - A public repository, and a separate private one for deployment
 
-**ADRs for later parts**
+**For `AGENTS.md`**
+
+- What counts when designs compete, in this order: who may see what, right answers, easy to extend, speed, easy to look after. Cost doesn't decide.
+- Before the engineer sees a change, all checks pass, and a second agent that hasn't seen it being written has reviewed it
+
+**Agreed for later parts, not ADRs yet**
 
 - A document's place decides who approves it, and its chosen audience decides who can open it
 - The owner of a file decides who may read it, and our search can work for files that live in another application
@@ -292,16 +300,18 @@ All of these come from the same brainstorm. They go into the decisions pull requ
 - One orchestrator asks the agents, owns no data and decides about no access, and agents talk to each other through A2A
 - Azure Container Apps for hosting, with only the BFF reachable from outside
 
-**Standards**
+**Standards, each with what checks it**
 
-- Controllers contain no logic
-- Every access rule has two tests: one person who may, and one who may not
-- Services send codes, and the app turns them into sentences. Emails are the only exception.
-- "Not allowed" gets the same answer as "not found"
-- Every text in the app is marked for translation
-- Colours, fonts and sizes come from the theme, and Material is changed only through its supported settings
-- RxJS only for things that arrive over time
-- No secrets and nothing about the company in the repository
+| Standard | Checked by |
+|---|---|
+| Controllers contain no logic | an architecture test, and a reviewer |
+| Every access rule has two tests: one person who may, and one who may not | a test that finds endpoints without them, and a reviewer |
+| Services send codes, and the app turns them into sentences. Emails are the only exception. | a test of all error answers |
+| "Not allowed" gets the same answer as "not found" | an analyzer that bans the 403 answer, and the access tests |
+| Every text in the app is marked for translation | ESLint and the build |
+| Colours, fonts and sizes come from the theme, and Material is changed only through its supported settings | Stylelint |
+| RxJS only for things that arrive over time | ESLint |
+| No secrets and nothing about the company in the repository | GitHub and a scan of every pull request, and a reviewer |
 
 **Design system**
 
