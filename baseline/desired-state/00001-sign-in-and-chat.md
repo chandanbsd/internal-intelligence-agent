@@ -158,7 +158,7 @@ Why: people ask about personal matters. A refused request looks like a missing c
 Not taken: access for administrators of the app, who don't need chats for their work.
 
 ### D10. The audit log starts now and can't be edited
-Why: a log that starts later has a hole at the beginning. Azure SQL can refuse changes to a table even for its administrator, and in a test this cost no speed. Because entries can never be deleted, they hold IDs only.
+Why: a log that starts later has a hole at the beginning. Azure SQL can refuse changes to a table even for its administrator, and in a test this cost no speed. Because entries can never be deleted, they hold IDs only. Later, only columns that may stay empty can be added, so the ones every entry needs are planned for all five parts now.
 Not taken: a normal table, which an administrator could edit. Event Hubs as the log, because it forgets events after days. Starting with part 5.
 
 ### D11. Chats are kept in full in our database, and telemetry points to them
@@ -199,7 +199,7 @@ Not taken: a delete button now, which would remove what the company may have to 
 
 ## Settles
 
-All decisions below were made in the same brainstorm. They go into the decisions pull request together, so that later parts can rely on them.
+All decisions below were made in the same brainstorm. They go into the decisions pull request together, including those for later parts. While a later part is being designed, it can still challenge them.
 
 **ADRs this part needs**
 
