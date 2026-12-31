@@ -9,7 +9,7 @@ All departments, people and documents in the examples are made up.
 
 ## How to use it
 
-- **Designing a part:** read its section in [chapter 17](#17-the-five-parts) and the chapters it points to. Ask the engineer about everything marked **Proposed**, **New** or **Open**, then write the part's desired-state file.
+- **Designing a part:** read its section in [chapter 17](#17-the-five-parts) and the chapters it points to. Ask the engineer about everything marked **Proposed**, **New** or **Open**, and challenge any ADR or standard that conflicts with what the part needs. Then write the part's desired-state file.
 - **Writing code:** don't work from this plan. Use the accepted desired-state file, the ADRs, the standards and the design system. Where they differ from this plan, they're right.
 - **Wondering why something is the way it is:** see [chapter 18](#18-all-decisions) for the reasons and [chapter 21](#21-what-we-tested) for the numbers behind them.
 
@@ -1399,7 +1399,7 @@ flowchart TB
 
 ### How a change gets in
 
-Every part starts with questions and its own desired-state file. After the engineer accepts it, the ADRs, standards and design changes go in first, then the code in small slices that can be reviewed in one sitting. Each slice needs an explicit go-ahead. Changes reach `main` only through a pull request whose checks pass.
+Every part starts with questions and its own desired-state file. That's also the time to challenge an ADR or a standard that doesn't fit. After the engineer accepts the file, the ADRs, standards and design changes go in first. Then comes the code, which follows them, in small slices that can be reviewed in one sitting. Each slice needs an explicit go-ahead. Changes reach `main` only through a pull request whose checks pass.
 
 ## 14. Running and testing it
 
@@ -1838,9 +1838,9 @@ Each part ends with something to try. Real employees use the app only after all 
 
 ## 18. All decisions
 
-The numbers are those of the list the engineer approved on 30 December 2026. Points 4 and 20 to 26 become standards, 8 and 19 go into the design system, 9 is a setting in GitHub, and the others become ADRs. Once written there, those files count, and changing them follows their own rules.
+The numbers are those of the list the engineer approved on 30 December 2026. Points 4 and 20 to 26 become standards, 8 and 19 go into the design system, 9 is a setting in GitHub, and the others become ADRs. Once written there, those files count, not this table.
 
-**New:** each ADR gets written with the part that needs it. An ADR is settled, so writing all of them now would stop a later part from overriding this plan.
+All of them get written down together, before the code of part 1. They can still change while a later part is being designed: when its technical needs conflict with an ADR or a standard, that rule must be challenged, and the engineer decides whether it stays, gets an exception, changes, is retired or is replaced. Once the part's desired state is accepted, the code respects them. [`AGENTS.md`](../AGENTS.md) has the exact rules.
 
 | No. | Decision | Main reason | What lost | Part |
 |---|---|---|---|---|
