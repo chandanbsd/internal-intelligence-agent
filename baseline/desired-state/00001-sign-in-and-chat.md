@@ -69,6 +69,7 @@ erDiagram
     }
     MESSAGE {
         string author
+        datetime at
         string outcome
         int duration
         int tokens
@@ -88,7 +89,7 @@ erDiagram
     }
 ```
 
-*People are only IDs here. Their names stay in Entra, and an audit entry never holds chat text.*
+*A conversation grows by new rows, and the old ones stay as they are. People are only IDs here: their names stay in Entra, and an audit entry never holds chat text.*
 
 **Signing in**
 
@@ -106,13 +107,13 @@ erDiagram
 - [ ] The page sends only the new question. Everything said before comes from the database, so nobody can change it.
 - [ ] When something fails, the page says what happened and what to do. The question isn't lost.
 - [ ] Every reply is stored as a list of blocks. So far there's one kind of block: text.
-- [ ] Every reply records whether it was completed, stopped or failed, how long it took and how many tokens it used.
+- [ ] Every message has its time. Every reply also records whether it was completed, stopped or failed, how long it took and how many tokens it used.
 
 **Who can see what**
 
 - [ ] Only the person who started a conversation can list, open or continue it. For everyone else, the answer is the same as for a conversation that doesn't exist.
 - [ ] Sign-ins, refused sign-ins, new conversations and refused attempts to open one each leave an audit entry. A change and its entry are saved together or not at all.
-- [ ] The chat service can add audit entries, but it can't change or delete them.
+- [ ] The chat service can add messages and audit entries, but it can't change or delete them.
 
 **The page**
 
@@ -183,8 +184,8 @@ Why: it needs nothing else. The page takes the person's name from their sign-in.
 Not taken: storing names next to the chats, a second copy that can be out of date. A background job that copies all users from Entra, which holds data the app doesn't need.
 
 ### D10. Conversations live in Azure SQL, one row per message
-Why: compliance will ask across everyone's chats, for example which answers used a leaked document. In a test with 50 million answers, about three months' worth, one index found the 2,500 that used one document in about 2 ms. Rights are set per table, so the chat service can change chats but only add audit entries, and still saves both together. The same engine runs on a developer's computer, so access rules and load can be tested there. On the development Mac, it saved 4,585 questions with replies a second in this layout. We plan for 80 at peak.
-Not taken: Cosmos DB, which would also work. But a question across all chats goes to every part of it, which Microsoft [advises against above 100 GB](https://learn.microsoft.com/azure/cosmos-db/how-to-query-container), and we expect 300 GB a year. Rights are set for [a whole container](https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control), so a service that can change a chat could also change the audit entry saved with it. The [emulator](https://learn.microsoft.com/azure/cosmos-db/emulator-linux) checks no rights and has no normal indexes yet. Cosmos DB becomes the better choice once one database can't take all the writes, or several regions have to write at the same time. PostgreSQL, because Azure SQL covers both kinds of search we plan and fits the rest of Azure. One growing JSON document per conversation, because each new message would change what's already stored instead of only adding to it.
+Why: compliance will ask across everyone's chats, for example which answers used a leaked document. In a test with 50 million answers, about three months' worth, one index found the 2,500 that used one document in about 2 ms. Rights are set per table, so the chat service can only add messages and audit entries, never change them, and still saves both together. The same engine runs on a developer's computer, so access rules and load can be tested there. On the development Mac, it saved 4,585 questions with replies a second in this layout. We plan for 80 at peak.
+Not taken: Cosmos DB, which would also work. But a question across all chats goes to every part of it, which Microsoft [advises against above 100 GB](https://learn.microsoft.com/azure/cosmos-db/how-to-query-container), and we expect 300 GB a year. Rights are set for [a whole container](https://learn.microsoft.com/azure/cosmos-db/how-to-connect-role-based-access-control), so a service that can rename a conversation could also change its messages and its audit entries. The [emulator](https://learn.microsoft.com/azure/cosmos-db/emulator-linux) checks no rights and has no normal indexes yet. Cosmos DB becomes the better choice once one database can't take all the writes, or several regions have to write at the same time. PostgreSQL, because Azure SQL covers both kinds of search we plan and fits the rest of Azure. One growing JSON document per conversation, because each new message would change what's already stored instead of only adding to it.
 
 ### D11. A stand-in gives a fixed test reply
 Why: every layer can be built and tested before an LLM adds its own uncertainty. The stand-in sits behind the same interface as the LLM, so only the stand-in is replaced later. It writes about as fast as a quick LLM, so the load tests are realistic.
@@ -238,6 +239,14 @@ Not taken: sessions that are renewed without end, which stay open on a forgotten
 Why: deleting has to respect retention and holds, which come with part 6. The first question is a good enough name.
 Not taken: a delete button now, which would remove what the company may have to keep.
 
+### D24. Messages are only added, never changed
+Why: what was asked and answered has to stay as it was, or nobody could check it later. The database doesn't let the chat service change them, so not even a mistake in our code can rewrite a conversation. In a test, saving worked, while every attempt to change or delete a message was refused. Each message has its own time, because a conversation can go on for weeks and a compliance case covers a certain period. Deleting old chats, from part 6 on, is a separate job with its own rights.
+Not taken: a rule that exists only in our code, where one mistake is enough to break it. A table that not even an administrator can change, because nothing in it could ever be deleted, and chats have to go once their time is over.
+
+### D25. Each answer keeps the list of documents behind it
+Why: nobody can tell for certain which document led an LLM to its answer, only which ones it was given. So from part 4 on, each answer keeps all of them with their exact version, and marks the ones the LLM cited. That's how we find every answer a leaked document may have influenced, and how we hide old answers when someone loses access. Documents behind earlier answers in the conversation count too, because the LLM gets those answers again with a follow-up question. In a test, 2 of 24 follow-up answers repeated a fact from an earlier one without naming its source. The list gets its own table, so nothing saved before has to change.
+Not taken: only the documents the LLM cites, because the others may have influenced the answer as well. Only the full record of each LLM call, because that's one file per answer, and nobody can search hundreds of millions of files for one document.
+
 ## Settles
 
 All of these come from the same brainstorm. They go into the decisions pull request together, including those for later parts. While a later part is being designed, it can still challenge them.
@@ -257,11 +266,11 @@ All of these come from the same brainstorm. They go into the decisions pull requ
 - NgRx SignalStore for state that several components share
 - Angular's own translation from the first page on
 - The agent is a library inside the chat service, built with Microsoft Agent Framework, without direct access to a database. A ready-made agent can take its place.
-- The page sends only the new question, and the chat service keeps the conversation
+- The page sends only the new question, and the chat service keeps the conversation. It can add messages, but never change or delete them.
 - An answer is a list of blocks, and A2UI brings tables, filters and later forms in three steps
 - Only the person who asked can open a conversation, except for a compliance case that a second member has approved
 - Every LLM call is recorded in full in our own storage, and telemetry gets numbers and an ID
-- Each reply records its outcome, documents, time and tokens, and reports use these numbers
+- Each reply records its outcome, its time, its tokens and every document the LLM was given, cited or not, and reports use these numbers
 - Every change saves its audit entry in the same step, and one shared log that nobody can change collects them from all systems
 - A public repository, and a separate private one for deployment
 
