@@ -1830,7 +1830,7 @@ This is what the three candidates offer in December 2026. We read their document
 
 - **What happens inside.** We see the question, the answer and sometimes the database query, but not how the agent got there.
 - **Other words.** It may say "you have no access to this table". Our own agents never reveal that something exists ([chapter 4](#who-may-open-a-document)). So the owner of the data has to say whether that's fine.
-- **Control over the vendor's copy.** Questions and answers are stored there as well. What someone asks Genie One through our page even [shows up in their history there](https://learn.microsoft.com/azure/databricks/genie-one/api#manage-conversations). Our retention, holds and deletions don't reach that copy. **Open, for legal**
+- **Control over the vendor's copy.** Questions and answers are stored there as well. What we ask through Genie One's own API even [shows up in the person's history there](https://learn.microsoft.com/azure/databricks/genie-one/api#manage-conversations). Our retention, holds and deletions don't reach that copy. **Open, for legal**
 - **A warning before it changes.** The vendor improves its agent without asking us. So our test questions run every week, not only before a release.
 
 **The rules for them.** All are **New:**
