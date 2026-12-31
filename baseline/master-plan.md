@@ -179,7 +179,7 @@ The engineer's number: at least 10,000 people every day, each with 10 questions 
 
 ### An ambitious project
 
-The engineer calls it an ambitious frontier project and expects heavy costs. So cost doesn't decide the design. These do, in this order:
+The engineer calls it an ambitious frontier project and expects heavy costs. So cost doesn't decide the design. These do. Their order is **New**:
 
 1. **Nobody sees what they may not see.**
 2. **The answers are right**, and they say where they come from.
@@ -2847,6 +2847,7 @@ So the Mac is good for finding out whether an idea works and whether it's fast e
 - **A vector index needs its new form.** Since September 2026 it's a finished feature of Azure SQL, and the way to write the query changed. [Chapter 26](#26-settings-that-worked) has it.
 - **An agent goes on writing when the caller hangs up.** In A2A, only "cancel" stops it.
 - **Microsoft's package for offering an agent through A2A collects the whole answer first.** The basic A2A library sends it word by word.
+- **Two systems on one computer share their cookies**, because browsers [ignore the port](https://www.rfc-editor.org/rfc/rfc6265#section-8.5). So each system needs a cookie name of its own, or signing in to one signs people out of the other.
 - **Two standards spell the same header differently.** A2A 1.0 says `A2A-Extensions`, and the page of A2UI says `X-A2A-Extensions`. Check that both sides agree.
 - **A small LLM gives up too early.** Without a clear instruction to try every tool first, it says that it has no access.
 - **EF Core 11's own functions for vector and full-text search** haven't run against our container yet. The queries in our tests were handwritten SQL.
@@ -3087,7 +3088,7 @@ Each part ends with something to try. Real employees use the first system only a
 
 **What gets built:** the app, the BFF, and the chat service with its own database. The main API follows in part 2.
 
-**Still waiting for a yes in that file:** the conversation list on the left, every member of the tenant but no guests, 8 hours per session, no deleting or renaming yet, the first audit entries, the fixed line on the page.
+**Still waiting for a yes in that file:** the conversation list on the left, every member of the tenant but no guests, 8 hours per session, no deleting or renaming yet, the first audit entries, the fixed line on the page, two systems in the tests, and a load test at full size in this part already.
 
 **Watch out**
 
