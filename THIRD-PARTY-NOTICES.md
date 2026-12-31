@@ -6,7 +6,7 @@ Our own work in this repository is under the [Apache License 2.0](LICENSE). It a
 |---|---|---|
 | `aspire`, `aspire-init`, `aspire-monitoring`, `aspire-orchestration`, `aspireify` | [microsoft/aspire-skills](https://github.com/microsoft/aspire-skills) | Copyright (c) Microsoft Corporation. |
 | `angular-developer` | [angular/angular](https://github.com/angular/angular) | Copyright (c) 2010-2026 Google LLC. https://angular.dev/license |
-| `dotnet-webapi`, `optimizing-ef-core-queries` | [dotnet/skills](https://github.com/dotnet/skills) | Copyright (c) .NET Foundation and Contributors |
+| `dotnet-webapi`, `optimizing-ef-core-queries` | [dotnet/skills](https://github.com/dotnet/skills) | Copyright (c) .NET Foundation and Contributors. All rights reserved. |
 | `agent-framework-builder-dotnet` | [microsoft/agent-framework](https://github.com/microsoft/agent-framework) | Copyright (c) Microsoft Corporation. |
 
 [`skills-lock.json`](skills-lock.json) names the exact commit of each copy.
