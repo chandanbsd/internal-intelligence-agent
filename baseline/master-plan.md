@@ -9,6 +9,7 @@ All departments, people, documents, projects and applications in the examples ar
 
 ## How to use it
 
+- **Short on time:** read [chapter 1](#1-what-were-building) and look at [the picture of the whole](#everything-in-one-picture).
 - **Designing a part:** read its section in [chapter 20](#20-the-parts) and the chapters it points to. Ask the engineer about everything marked **Proposed**, **New** or **Open**, and challenge any ADR or standard that conflicts with what the part needs. Then write the part's desired-state file.
 - **Writing code:** don't work from this plan. Use the accepted desired-state file, the ADRs, the standards and the design system. Where they differ from this plan, they're right.
 - **Wondering why something is the way it is:** see [chapter 21](#21-all-decisions) for the reasons and [chapter 24](#24-what-we-tested) for the numbers behind them.
@@ -401,6 +402,61 @@ These rules keep it reusable. All of them are **New**:
 - **Servers in Azure:** about $700 a month for a small one at [list prices](https://learn.microsoft.com/rest/api/cost-management/retail-prices/azure-retail-prices), before the first LLM call. That's six services with two copies each ($220), a [pool](https://learn.microsoft.com/azure/azure-sql/database/elastic-pool-overview?view=azuresql) with two cores for its databases ($370), Redis ($50), telemetry ($40), Service Bus and files ($15). What all systems share adds about $500 once. **New**
 - **Room on the development Mac:** very little, because all systems share the emulators there ([chapter 17](#what-this-mac-can-carry)).
 
+### Everything in one picture
+
+This is where parts 1 to 9 lead. Every application that joins later becomes one more box in the middle row.
+
+```mermaid
+flowchart TB
+    people["Employees"]
+    subgraph orch["Orchestrator's system"]
+        op["Combined page<br/>and BFF"] --> oc["Chat service:<br/>the orchestrator"]
+    end
+    subgraph docs["Documents system"]
+        dp["Page and BFF"] --> dc["Chat service:<br/>documents agent"]
+        dc -->|"MCP"| ds["Search service"]
+        ds --> dm["Main API<br/>and PDF files"]
+        dm <-->|"events"| db["Background and<br/>notification services"]
+    end
+    subgraph hr["HR system"]
+        hp["Page and BFF"] --> hc["Chat service:<br/>HR agent"]
+        hc -->|"MCP"| hs["Search and background<br/>service, for HR's files"]
+    end
+    subgraph num["Numbers system"]
+        np["Page and BFF"] --> nc["Chat service:<br/>numbers agent"]
+    end
+    subgraph other["Belongs to other teams"]
+        app["HR software<br/>and its files"]
+        sur["Survey tool"]
+        plat["Snowflake or<br/>Databricks"]
+    end
+    subgraph shared["Once for the whole company"]
+        en["Entra ID"]
+        ll["LLMs"]
+        mo["Monitoring service:<br/>audit log, cases"]
+        co["Compliance page"]
+        co --> mo
+    end
+    people --> op
+    people --> dp
+    people --> hp
+    people --> np
+    oc -->|"A2A"| dc
+    oc -->|"A2A"| hc
+    oc -->|"A2A"| nc
+    hs --> app
+    hc -->|"MCP"| app
+    hc -->|"MCP"| sur
+    nc -->|"MCP"| plat
+    db ~~~ co
+    app ~~~ co
+    sur ~~~ en
+    plat ~~~ ll
+```
+
+*Follow any line from the top to the bottom: it always passes through an agent, and the agent always has to ask the owner of the data. No line goes around that.*
+
+Left out to keep it readable: the databases of each system, the notification services of the smaller ones, and the audit entries that every service sends to the monitoring service.
 ## 3. Inside one system
 
 This is the first system, the one for documents. The next ones look the same, with other data behind them. Each service has its own database, and nobody reads the database of another service. If a service needs something, it asks the service that owns it. There's one exception: the search service and the background service share a database, because they do two halves of one job.
@@ -3100,13 +3156,14 @@ Each part ends with something to try. Real employees use the first system only a
 
 **Slices**
 
-1. Empty projects that Aspire starts, checks on every pull request, `main` protected
+1. Empty projects that Aspire starts, the settings file of a system, checks on every pull request, `main` protected
 2. The script for the development tenant, and sign-in through the BFF
 3. The chat service with its database, and audit entries saved with each change
 4. Conversations, with the access tests
 5. The stand-in's reply, word by word, with Stop
 6. The chat page in the chosen look
 7. Time and tokens per reply, and following one question through all layers
+8. Two systems next to each other in the tests, and the load test at full size
 
 ### Part 2: Departments and documents
 
