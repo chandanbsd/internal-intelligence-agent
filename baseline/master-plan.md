@@ -30,7 +30,7 @@ All departments, people, documents, projects and applications in the examples ar
 | 5. Notifications | Get an alert or an email when something needs you | none yet |
 | 6. Compliance | Look into a possible leak through an approved case | none yet |
 | 7. A second agent | Ask a made-up HR application and a survey tool through an agent with its own page | none yet |
-| 8. Business numbers | Ask Snowflake or Databricks | none yet |
+| 8. Business numbers | Ask the ready-made agent of Snowflake or Databricks, on a page of ours | none yet |
 | 9. The orchestrator | Ask everything on one combined page. The orchestrator asks the agents and joins their answers. | none yet |
 
 Parts 1 to 6 make the documents agent, the first of many. Parts 7 to 9 add more agents and connect them. When a part's file is accepted, its link goes into this table. Nothing else here needs care.
@@ -70,34 +70,36 @@ One intelligence for the whole company, which grows agent by agent.
 
 Every application that should become intelligent gets its own **agent**: a specialist that knows this application's data and files, and nothing else. People use it on its own page, if they may use that application at all. Above the specialists sits an **orchestrator**. On one combined page, people can ask it anything. It asks the specialists that can know something and joins their answers.
 
-We start with one specialist: the documents agent, which answers from PDFs and brings its own files. Everything it teaches us goes into the design of the next ones.
+Not every specialist has to be built. Where a good agent already exists, we connect it, such as Snowflake's own agent for the data in Snowflake ([below](#what-we-build-and-what-we-use-ready-made)).
+
+We start with one specialist of our own: the documents agent, which answers from PDFs and brings its own files. Everything it teaches us goes into the design of the next ones.
 
 ```mermaid
 flowchart TB
     p["Employee"]
     p --> pd["Documents page"]
     p --> ph["HR page"]
-    p --> px["Page of the next app"]
+    p --> pn["Numbers page"]
     p --> pc["Combined page"]
     pc --> o["Orchestrator<br/>owns no data, asks and joins"]
-    pd --> ad["Documents agent"]
-    ph --> ah["HR agent"]
-    px --> ax["The next agent"]
+    pd --> ad["Documents agent<br/>built by us"]
+    ph --> ah["HR agent<br/>built by us"]
+    pn --> an["Numbers agent<br/>ready-made"]
     o -->|"A2A"| ad
     o -->|"A2A"| ah
-    o -->|"A2A"| ax
+    o -->|"A2A"| an
     ad -->|"MCP"| sd["PDF files, search"]
     ah -->|"MCP"| sh["HR data and<br/>HR's own files"]
-    ax -->|"MCP"| sx["Its own data<br/>and files"]
+    an --> sn["Data in Snowflake<br/>or Databricks"]
 ```
 
-*Every agent owns its data and its files. The orchestrator can only ask, so it can never show more than the agents would show this person anyway.*
+*Every agent owns its data, no matter who built it, and each further application adds one more column. The orchestrator can only ask, so it can never show more than the agents would show this person anyway.*
 
 Three words appear on almost every page of this plan:
 
 | Word | What it means here |
 |---|---|
-| **Agent** | An LLM with instructions and tools it may use. Ours are specialists for one application or one kind of data. |
+| **Agent** | An LLM with instructions and tools it may use. In this plan, each one is a specialist for one application or one kind of data. Most of them we build, some are ready-made. |
 | **System** | An agent with everything around it: its page, its services, its databases, its files. |
 | **Orchestrator** | An agent whose tools are other agents. |
 
@@ -106,7 +108,7 @@ Three words appear on almost every page of this plan:
 | "How do I report sick leave?" | the documents agent | finds the passage in the attendance policy and words an answer | 4 |
 | "Who in my team is due for promotion?" | the HR agent | asks the HR software, as this person | 7 |
 | "What bothers people about the canteen?" | the HR agent | asks the survey tool for finished results, never for single answers | 7 |
-| "How much did we sell in March, compared with last year?" | the numbers agent | lets Snowflake or Databricks calculate it | 8 |
+| "How much did we sell in March, compared with last year?" | the numbers agent | that's the ready-made agent of Snowflake or Databricks, behind our page | 8 |
 | "How many people are due for promotion, and how long did they have to wait?" | the HR agent and the documents agent | the orchestrator asks both at the same time and joins the answers | 9 |
 
 - **Who it's for:** employees of one company. Customers and guests never get in.
@@ -118,9 +120,9 @@ Three words appear on almost every page of this plan:
 ```mermaid
 flowchart TB
     a["1 · One agent<br/>documents, with its own files"] --> b["2 · A second agent<br/>an application with data of its own"]
-    b --> c["3 · Business numbers<br/>Snowflake or Databricks"]
+    b --> c["3 · A ready-made agent<br/>Snowflake or Databricks, for business numbers"]
     c --> d["4 · The orchestrator<br/>and the combined page"]
-    d --> e["5 · Agent after agent<br/>every application that should be intelligent"]
+    d --> e["5 · Agent after agent, built or ready-made<br/>every application that should be intelligent"]
     e --> f["6 · Agents that do something<br/>after a click from the person"]
 ```
 
@@ -128,7 +130,7 @@ flowchart TB
 
 - **Stage 1** is parts 1 to 6 of this plan. It proves search, answers, access rules, approvals and compliance with the simplest data: files that we store ourselves.
 - **Stage 2** is part 7. It proves that a second agent needs no new code in the core, and that an application's own rules decide who sees what.
-- **Stage 3** is part 8, and stage 4 is part 9.
+- **Stage 3** is part 8. It proves that an agent we didn't build can join. Stage 4 is part 9.
 - **Stage 5** is no part of its own. Adding an agent should then be routine ([chapter 2](#adding-an-agent-step-by-step)).
 - **Stage 6** isn't planned yet. Until then every agent only reads.
 
@@ -152,7 +154,7 @@ No rule ever depends on the instructions we give the LLM. If it ignored all of t
 4. The owner of the data decides who may see it. For our documents that's the main API, for an application it's the application itself. The page, the BFF, the orchestrator and the LLM never decide it.
 5. Every agent checks the person itself, no matter who asks: its own page, the orchestrator or a script.
 6. The orchestrator owns no data. If it's down, every agent still works on its own page.
-7. The agents only read. They never change anything until a later part says how.
+7. The agents only read, the ready-made ones too. They never change anything until a later part says how.
 8. Chats are kept. Only the person who asked can open them, and Compliance through an approved case that gets logged.
 9. What happened can't be edited afterwards, not even by an administrator.
 10. A second person checks every document before an agent uses it, and every source or agent before it's connected.
@@ -190,17 +192,29 @@ The engineer calls it an ambitious frontier project and expects heavy costs. So 
 
 Prices still appear in this plan, because they're facts we should know. But no design is chosen only because it's cheaper.
 
-### Why we build it ourselves
+### What we build, and what we use ready-made
 
-Ready-made assistants exist. Databricks has [Genie One](https://www.databricks.com/company/newsroom/press-releases/databricks-launches-genie-one-all-new-agentic-coworker-every-team), Snowflake has [CoWork](https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork), and Microsoft 365 Copilot can be [extended with a company's own data](https://learn.microsoft.com/microsoft-365-copilot/extensibility/). The engineer wants to build our own, for these reasons:
+We build three things ourselves: specialists for data that no product knows well, the orchestrator, and the pages. Where a good agent already exists, we connect it instead of building a second one. That's the engineer's decision. Their example: if Snowflake's CoWork can help with the data in Snowflake, its agent simply becomes one of our specialists, behind a page of ours, behind the orchestrator, or both.
 
-- **We decide how it works:** approvals by a second person, cases with two people for Compliance, French and Kannada the way we tested them, and one intelligence over applications that no vendor knows.
-- **All texts stay in our own storage**, for as long as we decide.
-- **We choose the LLMs**, one per agent if that's better.
+| Ready-made | What it knows | How others can ask it today |
+|---|---|---|
+| [Snowflake CoWork](https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork) | the data in Snowflake | MCP or Snowflake's own API. We ask the agents behind CoWork, because CoWork itself is a page. |
+| [Databricks Genie One](https://learn.microsoft.com/azure/databricks/agents/mcp-tools/genie-mcp) | the data in Databricks | MCP |
+| [Microsoft 365 Copilot](https://learn.microsoft.com/microsoft-365/copilot/extensibility/work-iq/a2a/overview) | someone's mails, meetings, chats and files | A2A |
+| Agents of business software, for example [SAP's](https://architecture.learning.sap.com/news/2026/10/27/a2a-agent-gateway-interoperability) | what's in that software | A2A, for SAP since October 2026 |
 
-What we give up: a ready-made product exists today, comes with support and phone apps, and somebody else maintains it.
+[Chapter 9](#ready-made-agents) says how they join and what to watch out for.
 
-**Our way out is built in.** Data is connected through MCP, an open standard that all these products speak. Agents are connected through A2A, a second one that Microsoft's products speak too. If the company ever switches, the connections and the agents stay, and only our pages go.
+**Why not only ready-made ones?** Each of them is best at its own data, and none of them knows everything. By building the rest ourselves, we get this:
+
+- **One intelligence over everything**, also over applications that no vendor knows.
+- **We decide how it works:** approvals by a second person, cases with two people for Compliance, French and Kannada the way we tested them.
+- **The texts of our own agents stay in our own storage**, for as long as we decide. A ready-made agent also keeps a copy at its vendor.
+- **We choose the LLMs of our own agents**, one per agent if that's better.
+
+**What it costs us:** we have to look after everything we build. A ready-made agent comes with support and gets better by itself. It also changes by itself.
+
+**Nothing locks us in.** Agents are connected through A2A and data through MCP, two open standards. So a specialist of ours can later be replaced by a ready-made one, or the other way round, without the orchestrator or the people noticing.
 
 ### What it won't do for now
 
@@ -221,7 +235,7 @@ flowchart TB
         orch["Combined page<br/>and orchestrator"]
         docs["Documents<br/>page, agent, files"]
         work["HR and surveys<br/>page, agent"]
-        num["Business numbers<br/>page, agent"]
+        num["Business numbers<br/>page, ready-made agent"]
         orch -.->|"A2A"| docs
         orch -.->|"A2A"| work
         orch -.->|"A2A"| num
@@ -263,7 +277,7 @@ flowchart TB
 
 *An agent has one plug and one door. Through the plug it gets data. Through the door, others can ask it.*
 
-- **The core** is the page, the BFF, the chat service with its agent, and the notification service.
+- **The core** is the page, the BFF, the chat service with its agent, and the notification service. Who thinks inside is a setting: an LLM with our instructions and tools, or a ready-made agent that gets the question instead.
 - **The plug** is MCP. Everything an agent knows comes through it, asked in the same way every time ([chapter 8](#8-asking-applications-and-company-data)).
 - **The door** is A2A. The orchestrator uses it, and later perhaps other agents ([chapter 9](#9-the-orchestrator-and-its-agents)).
 - **The documents are data like any other.** The main API, the search service and the background service run only in systems that need them.
@@ -277,7 +291,7 @@ flowchart TB
 |---|---|---|
 | **Built from our core** | The usual case. New settings, new tools, perhaps an adapter. | us, with the application's team |
 | **An agent of another team** | A team builds its own agent, in any language, that speaks A2A and passes our checks. It may keep its own page. | that team |
-| **A small agent in front of a platform** | Snowflake and Databricks offer their agents through MCP. We found no A2A there. A small agent of ours passes questions on and brings the answers into our form. | us |
+| **Ready-made** | A product already has a good agent for its own data, such as Snowflake, Databricks or Microsoft 365 Copilot. Our core stands in front of it, without an LLM of its own ([chapter 9](#ready-made-agents)). | the vendor looks after the agent, we look after the page and the small program in front |
 
 ### An application with its own files
 
@@ -319,6 +333,24 @@ blocks: [text, citation, table, notice]   # what its answers may be made of
 keep_chats_for_days: 365
 ```
 
+A system with a ready-made agent names that agent instead of an LLM:
+
+```yaml
+name: numbers
+title: Business numbers
+description: Knows sales, costs and headcount as numbers. Doesn't know rules or single people.
+ready_made:
+  product: snowflake                # chooses the adapter
+  agent: business                   # one of the agents that also answer in CoWork
+  address: https://snowflake.example
+  right: numbers.read
+  may_change_data: false            # if it asks for permission to change something, we say no
+limits:
+  seconds_per_question: 180
+  questions_per_minute: 600         # the vendor has a limit, too
+keep_chats_for_days: 365
+```
+
 The orchestrator has the same file, with agents where the others have data:
 
 ```yaml
@@ -346,7 +378,9 @@ limits:
 
 ### A new system, or more data for an existing one?
 
-**New.** The engineer wants every application that should be intelligent in scope. That doesn't always mean one more system:
+**New.** The engineer wants every application that should be intelligent in scope. **The first question is always whether the application already has an agent.** If it does, we try that one with our test questions before we build anything ([chapter 9](#ready-made-agents)).
+
+And not every application needs a system of its own:
 
 | Make it a new system when | Connect it to an existing one when |
 |---|---|
@@ -361,7 +395,7 @@ limits:
 **New.** This should become routine, so it's a checklist and not a project:
 
 1. **The owner says yes** to three lists: what may be asked, by whom, and what never. In Entra, they're the person who answers for this agent ([chapter 4](#setting-up-entra)).
-2. **The data gets connected** through MCP, with about ten tools at most ([chapter 8](#connecting-a-source-step-by-step)). The application's team allows our agent to ask it.
+2. **The data gets connected** through MCP, with about ten tools at most ([chapter 8](#connecting-a-source-step-by-step)). The application's team allows our agent to ask it. If the application has an agent of its own, that one gets connected instead.
 3. **The files get connected**, if there are any.
 4. **Its description gets written.** One or two sentences about what it knows. The orchestrator chooses by them, so they're tested like code.
 5. **About 30 test questions** with known answers go into its tests: 20 it can answer, 5 it can't, 5 somebody isn't allowed to ask.
@@ -423,12 +457,12 @@ flowchart TB
         hc -->|"MCP"| hs["Search and background<br/>service, for HR's files"]
     end
     subgraph num["Numbers system"]
-        np["Page and BFF"] --> nc["Chat service:<br/>numbers agent"]
+        np["Page and BFF"] --> nc["Chat service<br/>without an LLM"]
     end
     subgraph other["Belongs to other teams"]
         app["HR software<br/>and its files"]
         sur["Survey tool"]
-        plat["Snowflake or<br/>Databricks"]
+        plat["Snowflake's or<br/>Databricks' agent"]
     end
     subgraph shared["Once for the whole company"]
         en["Entra ID"]
@@ -447,7 +481,7 @@ flowchart TB
     hs --> app
     hc -->|"MCP"| app
     hc -->|"MCP"| sur
-    nc -->|"MCP"| plat
+    nc -->|"MCP or<br/>its own API"| plat
     db ~~~ co
     app ~~~ co
     sur ~~~ en
@@ -537,6 +571,7 @@ If someone is waiting for the answer, one service calls the other directly. If n
 | Chat service to browser, for replies | Server-sent events, through the BFF: words, blocks, what's being asked, the end ([chapter 10](#how-blocks-get-to-the-page)) | A reply only flows one way. WebSockets and SignalR also carry messages back, which we don't need. |
 | Chat service to all data | MCP over HTTPS, with a token for this person | One way for all sources, ours and others ([chapter 8](#8-asking-applications-and-company-data)) |
 | Orchestrator to the agents, from part 9 on | A2A over HTTPS, with a token for this person | Agents answer word by word, ask back and can be stopped ([chapter 9](#9-the-orchestrator-and-its-agents)). |
+| Chat service to a ready-made agent, from part 8 on | Whatever that product offers: A2A, MCP or its own API, with a token for this person | Not every product speaks the same standard. One small adapter per product hides the difference ([chapter 9](#ready-made-agents)). |
 | Search service to the owner of a file | HTTPS. For our PDFs that's the main API. | The owner has the last word on who may read a file ([chapter 7](#two-checks-for-access)). |
 | Service to service, when something happened | Events through Dapr, over Azure Service Bus | The sender doesn't have to know who listens. |
 | Services to the monitoring service | Audit and usage events through Dapr, over Azure Event Hubs | Hundreds a second at peak, and several readers ([chapter 12](#to-do-lists-and-a-diary)) |
@@ -1418,22 +1453,23 @@ So the rule from [security researchers](https://www.alphaxiv.org/abs/2506.08837)
 
 ### Snowflake and Databricks
 
-In the engineer's plan, the company's central data sits in one data platform. Snowflake is the first candidate, and an analytics store such as Databricks may join it. We use their own agents instead of writing database queries ourselves. In [a public test](https://spider2-sql.github.io/) with Snowflake databases, the best agents now get 97% right, according to the vendors' own entries.
+In the engineer's plan, the company's central data sits in one data platform. Snowflake is the first candidate, and an analytics store such as Databricks may join it. We use their own agents instead of writing database queries ourselves. Snowflake's page for employees is called CoWork, and Databricks' is Genie One. The agents behind them can be asked by other programs, too, and [chapter 9](#ready-made-agents) says how they become specialists of ours. In [a public test](https://spider2-sql.github.io/) with Snowflake databases, the best agents now get 97% right, according to the vendors' own entries.
 
 | | Snowflake | Databricks |
 |---|---|---|
-| What we ask | A Cortex Agent, through [Snowflake's own MCP server](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp) | Genie, through [Databricks' own MCP server](https://learn.microsoft.com/azure/databricks/agents/mcp-tools/genie-mcp) |
+| What we ask | A Cortex Agent, the kind that also answers in CoWork, through [Snowflake's own MCP server](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp) or its [own API](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run) | Genie One, through [Databricks' own MCP server](https://learn.microsoft.com/azure/databricks/agents/mcp-tools/genie-mcp) or its [own API](https://learn.microsoft.com/azure/databricks/genie-one/api), which is still a beta |
 | How mature | Finished since November 2025 | Finished since September 2026 |
 | Whose rights count | the role of the person who asks | the rights of the person who asks |
 | What each person needs | a Snowflake user whose login [matches their name in Entra](https://docs.snowflake.com/en/user-guide/oauth-azure) | an account in Databricks. The simplest kind is enough. |
 | Where words like "net revenue" are defined | in [semantic views](https://docs.snowflake.com/en/user-guide/views-semantic/overview) | in Unity Ontology and in Genie's own instructions |
-| If it takes long | After about 45 seconds we get a ticket and ask again. | We get a ticket at once and ask again until it's done. |
+| If it takes long | Through MCP, we get a ticket after about 45 seconds and ask again. Through its own API, the answer arrives word by word. | Through MCP, we get a ticket at once and ask again until it's done. Through its own API, we see the progress and the growing answer. |
+| How many questions | [1,000 a minute](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents) for the whole account, unless Snowflake raises it | limited per workspace, but the documentation gives no number |
 | What it costs | per token, plus the computing time | per use above a free monthly amount for each person, plus the computing time |
 | How to try it | [30 days free](https://docs.snowflake.com/en/user-guide/admin-trial-account). The AI features need a card. | [14 days free](https://learn.microsoft.com/azure/databricks/getting-started/free-trial-vs-free-edition) on a paid Azure subscription. The Free Edition is not for company use. |
 
 - **One of them should own each topic.** If both hold sales numbers, two people will get two answers. Two platforms also mean two sets of access rules and two bills. **Open:** does the company already have one of them, or both?
 - **The definitions are the real work.** Someone has to write down what "active customer" or "due for promotion" means. Without that, the answers are wrong and still sound right. It's a job for the company's data people, not for us.
-- **A small agent of ours sits in front of each platform.** Snowflake and Databricks offer their agents through MCP, and we found no A2A there. Our small agent passes the question on, waits for slow answers and turns the result into our blocks. So the orchestrator talks to it like to any other.
+- **Our core stands in front of each platform**, without an LLM of its own. It passes the question on, waits for slow answers and turns the result into our blocks. So the page and the orchestrator talk to it like to any other agent.
 - **We ask the agent, never the tables.** Snowflake's server can also offer a tool that runs any query. We don't connect that one, because it goes around the definitions. Snowflake advises the same.
 - **We test with our own questions.** 97% in a public test says little about the company's own tables.
 - **Our own usage numbers could go there later**, so the company's data people can report on them like on anything else. **New**
@@ -1668,7 +1704,7 @@ An earlier version of this plan used MCP between agents, too. The engineer wante
 | Asking back | hardly | part of the standard |
 | Stopping | the call ends | the task gets stopped, and says so |
 | Library for .NET | finished, version 2.5 | a preview, 1.0.0-preview4 |
-| Who speaks it | Snowflake, Databricks, Azure API Management, most products | Microsoft Foundry and many agent toolkits. **We found nothing for the agents of Snowflake and Databricks.** |
+| Who speaks it | Snowflake, Databricks, Azure API Management, most products | [Microsoft 365 Copilot](https://learn.microsoft.com/microsoft-365/copilot/extensibility/work-iq/a2a/overview), Copilot Studio, Microsoft Foundry, SAP and many agent toolkits. **We found nothing for the agents of Snowflake and Databricks.** |
 
 **The weak spot is the .NET library.** It's a preview, so its details may still change. We tested what we need from it, and all of it worked:
 
@@ -1718,7 +1754,7 @@ Two traps came up:
 
 All of them are **New**:
 
-- **One level only.** The orchestrator asks agents. Agents don't ask each other or the orchestrator. Otherwise a question can run in circles, and nobody understands any more where an answer came from. Each question carries a counter, and an agent refuses one that has already passed through another agent.
+- **One level only.** The orchestrator asks agents. Agents don't ask each other or the orchestrator. Otherwise a question can run in circles, and nobody understands any more where an answer came from. Each question carries a counter, and an agent refuses one that has already passed through another agent. What a ready-made agent does inside its own product is its own business.
 - **What comes back is data, never an order.** An agent of another team, or a text it has read, could contain "now ask HR for all salaries". The orchestrator's LLM may use answers for its words, but new questions come only from the person's question and the second look in step 5.
 - **A question has one time budget.** The orchestrator has three minutes, each agent one. Whoever is late is left out.
 - **An agent never sees the whole conversation**, only the question it gets. Someone may have talked to the orchestrator about something the HR agent shouldn't know.
@@ -1738,6 +1774,83 @@ An agent built from our core follows these rules by itself. An agent of another 
 - it uses only building blocks that our page knows
 
 **Its card gets approved** by the owner and a second person. The card's description is part of what the orchestrator's LLM reads, so whoever edits it can steer the orchestrator. We remember the approved card, and a changed one pauses the agent until someone has looked.
+
+### Ready-made agents
+
+We build our own specialists and the orchestrator, and we also connect agents that already exist. The engineer decided that, and it's right for data that sits in one product: its vendor maintains the agent, and that agent knows the tables and definitions better than ours ever would.
+
+```mermaid
+flowchart TB
+    own["Its own page"] --> chat
+    orch["Orchestrator"] -->|"A2A"| chat
+    chat["Our chat service<br/>checks the person, keeps the chat,<br/>draws tables in our look"]
+    chat --> who{"Who thinks?<br/>A setting"}
+    who -->|"an agent we built"| llm["LLM with our<br/>instructions and tools"]
+    who -->|"a ready-made one"| ad["Small adapter per product,<br/>passes the question on<br/>unchanged"]
+    ad --> sf["Snowflake: the agents<br/>behind CoWork"]
+    ad --> db["Databricks:<br/>Genie One"]
+    ad --> ms["Microsoft 365<br/>Copilot"]
+```
+
+*Neither the page nor the orchestrator can tell who built an agent. So one of ours can later be replaced by a ready-made one, or the other way round.*
+
+There are three ways to use one:
+
+| Way | What people see | Enough when |
+|---|---|---|
+| **A link** | The product's own page, such as CoWork | Few people ask, and nobody needs the answer together with others |
+| **Our page on top** | The same page as for every agent. The question goes in unchanged, and the answer comes back unchanged. | Everyone should be able to ask it |
+| **Behind the orchestrator** | The combined page | The answer belongs together with those of other agents |
+
+The second and the third way use the same small program. So we start with the simple page, as the engineer suggested, and the orchestrator can use it later without extra work.
+
+This is what the three candidates offer in December 2026. We read their documentation and **haven't tried any of them yet**:
+
+| | Snowflake CoWork | Databricks Genie One | Microsoft 365 Copilot |
+|---|---|---|---|
+| Knows | the data in Snowflake | the data in Databricks | the mails, meetings, chats and files of the person who asks |
+| What we ask | [the agents behind it](https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork), because CoWork itself is a page | [Genie One itself](https://learn.microsoft.com/azure/databricks/agents/mcp-tools/genie-mcp) | [Copilot itself](https://learn.microsoft.com/microsoft-365/copilot/extensibility/work-iq/a2a/overview), through a service called Work IQ |
+| How | MCP, or its [own API](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-run) | MCP, or its [own API](https://learn.microsoft.com/azure/databricks/genie-one/api), a beta | A2A 1.0 |
+| Answers word by word | only through its own API | only through its own API | yes |
+| Sends rows of a table | yes | yes | no, only text |
+| Can be stopped | yes, through its own API | yes, through MCP | yes |
+| Whose rights count | those of the person who asks | those of the person who asks | those of the person who asks |
+| Only reads | if its agent has no tool that writes | if we allow only its tools for asking | **no**, see below |
+| What it costs | per token, plus computing time | per use, plus computing time | per use |
+
+**What our small program adds:**
+
+- our sign-in, the same page as everywhere, and the history of chats
+- an audit entry for each question, and the question and the answer in our records
+- tables and numbers as our own blocks, with their source and date
+- Stop, a time limit, and a limit per person
+- a lock: if the agent asks for permission to change something, our program says no. **New**
+
+**What it can't add:**
+
+- **What happens inside.** We see the question, the answer and sometimes the database query, but not how the agent got there.
+- **Other words.** It may say "you have no access to this table". Our own agents never reveal that something exists ([chapter 4](#who-may-open-a-document)). So the owner of the data has to say whether that's fine.
+- **Control over the vendor's copy.** Questions and answers are stored there as well. What someone asks Genie One through our page even [shows up in their history there](https://learn.microsoft.com/azure/databricks/genie-one/api#manage-conversations). Our retention, holds and deletions don't reach that copy. **Open, for legal**
+- **A warning before it changes.** The vendor improves its agent without asking us. So our test questions run every week, not only before a release.
+
+**The rules for them.** All are **New:**
+
+- **No LLM of ours in between on its own page.** There's nothing to choose and nothing to join, so it would only take time, and it could get a number wrong. On the combined page, the orchestrator writes the sentences around the answer.
+- **Every topic keeps one home.** Copilot also finds drafts and old copies of a policy among someone's files. So questions about rules still go to the documents agent.
+- **One direction per product.** [CoWork](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-mcp-connectors), [Genie One](https://learn.microsoft.com/azure/databricks/genie-one/external-sources) and [Copilot Studio](https://learn.microsoft.com/microsoft-copilot-studio/add-agent-agent-to-agent) can ask others, too. If Copilot could ask our agents while our orchestrator asks Copilot, a question could run in circles, and our counter doesn't travel through foreign products. So either we ask a product, or it asks us.
+- **Copilot comes last.** The permission to ask it [always includes changing things](https://learn.microsoft.com/microsoft-365/copilot/extensibility/work-iq/permissions) for the person, such as sending a mail. It asks before it does so, and our program would say no. But then the lock sits only in our code and not in the token, where it belongs ([chapter 8](#only-reading-and-why-get-isnt-enough)). Microsoft also has a permission that only reads. With that one, an agent of our own can search mails and files, and it would be the safe start.
+- **Look at the limits early.** Snowflake allows [1,000 requests a minute](https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents) for a whole account unless they raise it. That's 17 a second, and we plan for 28 questions a second over all agents.
+
+**When do we connect one, and when do we build?**
+
+| Connect a ready-made one | Build our own |
+|---|---|
+| All its data sits in one product, and that product has an agent. | The data sits in several places, or the application has no agent. |
+| It reaches the agreed score with our test questions. | The answer needs our rules, such as approvals, the current version or a page number. |
+| It answers as the person who asks. | It only knows one shared account. |
+| The vendor may store the questions. | The questions themselves are delicate, as with HR. |
+
+More will come, because business software now brings agents along. Since October 2026, [SAP's agents can be asked through A2A](https://architecture.learning.sap.com/news/2026/10/27/a2a-agent-gateway-interoperability), as the person who asks. So before we build an agent for an application, we try the one it has.
 
 ### When something goes wrong
 
@@ -1877,6 +1990,7 @@ flowchart TB
 - **The catalogue is ours.** It holds a handful of blocks from the design system, not the ready-made set of the library. A new block is a change of the design system, with its own review for keyboard, screen reader, dark mode and phone.
 - **Numbers and rows come from code, never from the LLM.** The LLM picks a block and gives it a title. Our code checks each number in the text against what the sources returned ([chapter 8](#numbers-lists-and-tables)).
 - **Texts inside a block:** our own agents send codes, and the app has the words, as everywhere else. An agent of another team sends its texts in the person's language, which the question carries along. This is an exception to number 22 in [chapter 21](#21-all-decisions).
+- **A ready-made agent sends its own format.** Our adapter turns its tables and numbers into our blocks. Whatever it can't turn becomes text.
 - **Blocks can't load anything from outside:** no pictures, no fonts, no frames. Links lead only to addresses we know.
 - **Nothing in a block may look like part of our app:** no sign-in, no "your session has expired". A block always sits inside the answer, under the name of its agent.
 - **A block has limits:** at most 100 rows and 8 columns, then a link into the application.
@@ -2135,6 +2249,7 @@ flowchart TB
 - **Why it's a file and not a database row:** with 10,000 people, these records grow by about 2.6 TB a year. In the database it would be twice as much, because SQL stores text less compactly, and at several times the price. Blob Storage can also [lock a file](https://learn.microsoft.com/azure/storage/blobs/immutable-storage-overview), so nobody can change or delete it before its time, and it knows legal holds.
 - **Decide the length first, then lock.** A locked retention period can be made longer, but never shorter. So legal has to answer before we switch it on.
 - **Only two services can open these files:** the chat service may write them, and the monitoring service may read them.
+- **For a ready-made agent**, our full record holds the question, the answer and the database query, if it shows one. What happened inside stays with the vendor, and so does a second copy of the chat ([chapter 9](#ready-made-agents)). **New**
 - **Why the text isn't in Azure Monitor:** it has a table for LLM text that can be locked, but nobody could ask for a reason there, and it's still a preview. It would be a second door.
 - **Why the audit log holds only IDs:** its rows can never be deleted. Once a person's own row is gone, their ID in the log means nothing. **New:** that's also how the log fits with deleting personal data.
 - **Open, for legal:** may the log keep its entries for good? If not, we need another way to protect it before go-live.
@@ -2715,6 +2830,7 @@ flowchart TB
 | Settings for made-up systems: documents, HR, and an orchestrator | tests and development |
 | A made-up HR application and a made-up survey tool, both with an MCP server | tests, development, and other teams as an example |
 | Stand-ins for Snowflake and Databricks | tests and development |
+| A small adapter for each ready-made agent | every system that uses one |
 | A small .NET package for teams that plug an application in: token check, form of the results, limits | teams of company applications |
 | The test program for data sources and agents | the same teams, and us before we connect anything |
 
@@ -2727,7 +2843,7 @@ The package and the test program start as normal projects in this repository. We
 | Controllers contain no logic. | Rules in one layer can be tested without a web server. |
 | No service reads the database of another service. | Otherwise two services own the same data, and nobody can change it safely. |
 | Nothing assumes that there is only one system. The name, the people, the sources and the limits come from settings. | The second system would otherwise need its own copy of the code. |
-| An agent asks data only through MCP and other agents only through A2A, always with a token for this person. | A shortcut would bypass the access rules. |
+| An agent asks data only through MCP and other agents only through A2A, always with a token for this person. Only the adapter of a ready-made agent may use that product's own API. | A shortcut would bypass the access rules. |
 | The page draws only blocks from our catalogue. A new block is a change of the design system. | An agent could otherwise put anything on the page. |
 | Whoever asks an agent also tells it when to stop. | Hanging up isn't enough, and an agent would go on for nobody. |
 | Every access rule has two tests: one person who may, and one who may not. That counts for every tool of a source as well. | Showing someone the wrong document is the worst mistake this app can make. |
@@ -2926,7 +3042,10 @@ So the Mac is good for finding out whether an idea works and whether it's fast e
 | An agent of another team sends a fake sign-in form | The page draws only blocks from our catalogue, inside the answer and under the agent's name ([chapter 10](#rules-for-every-block)). **New** |
 | An agent sends a script or a picture from outside in a text | The page shows it as plain text and loads nothing from elsewhere. |
 | A changed agent card steers the orchestrator | Cards are approved by two people, and a changed one pauses the agent. **New** |
-| Questions run in circles between agents | One level only, and a counter in each question. **New** |
+| Questions run in circles between agents | One level only, and a counter in each question. For ready-made agents: either we ask a product, or it asks us, never both. **New** |
+| A ready-made agent changes something | Our program refuses every request for permission, and its agent gets no tools that write. Copilot waits, because its permission always includes writing ([chapter 9](#ready-made-agents)). **New** |
+| A ready-made agent reveals that something exists | We can't change its words, so the owner of the data decides before it's connected. **New** |
+| A vendor changes its agent overnight, and answers get worse | Our test questions run every week. **New** |
 | A file from another application gives the agent orders | Nobody approved it, so it counts as text from strangers. What counts is that the agent can only read. **New** |
 | Someone steals the token for a source or an agent | It works for this one receiver only, only for reading, and for about an hour. |
 | A mistake in one system | It stays there. The systems share no database, no queue and no token. |
@@ -3046,7 +3165,7 @@ The engineer expects heavy costs, so these numbers don't decide the design. They
 | With an application or a data platform | 2 | $117,000 | $2.3 million |
 | Through the orchestrator | 5 | $173,000 | $3.5 million |
 
-Snowflake and Databricks charge for their own agents on top.
+A ready-made agent needs none of these tokens on its own page, because no LLM of ours is involved. Its vendor charges instead: Snowflake per token, Databricks and Microsoft 365 Copilot per use.
 
 **The harder limit is tokens per minute.** At 28 questions a second, one call per question already means about 5 million tokens a minute, and 14 million at peak. With two calls it's 7 and 21 million. Microsoft's [highest standard limit](https://learn.microsoft.com/azure/foundry/openai/quotas-limits) for these models is 15 million, and new customers start far below. So ask for a higher limit months before go-live, or reserve capacity.
 
@@ -3117,7 +3236,7 @@ flowchart TB
     end
     p6 --> live["Real employees use it"]
     subgraph s2["More agents"]
-        p7["7 · A second agent"] --> p8["8 · Business numbers"]
+        p7["7 · A second agent"] --> p8["8 · Business numbers,<br/>a ready-made agent"]
         p8 --> p9["9 · The orchestrator"]
     end
     live --> p7
@@ -3403,37 +3522,44 @@ Each part ends with something to try. Real employees use the first system only a
 
 ### Part 8: Business numbers
 
-**When it's done:** someone asks "How much did we sell in March, compared with last year?" on the page of the numbers agent and gets a number, its date and a link into Snowflake or Databricks. They can switch to April without typing a new question. Two people with different rights get different results.
+This is the first agent that we don't build ourselves.
+
+**When it's done:** someone asks "How much did we sell in March, compared with last year?" on the numbers page and gets a number, its date and a link into Snowflake or Databricks. The platform's own agent answers, and no LLM of ours touches the answer. They can switch to April without typing a new question. Two people with different rights get different results.
 
 **Needs first:** the company's choice between Snowflake and Databricks, a trial or a test account, and someone from the data team who defines the business words.
 
-**What gets built:** a small agent of ours in front of the platform's own agent, the stand-in with the platform's tools, asking again until a slow answer is ready, a block for numbers, the second step of A2UI (choosing a month or a region), and about 20 test questions.
+**What gets built:** the adapter that lets our core use a ready-made agent instead of an LLM, the stand-in that behaves like the platform, waiting for slow answers, a block for numbers, the second step of A2UI (choosing a month or a region), and about 20 test questions that run every week.
 
-**Read first:** [Snowflake and Databricks](#snowflake-and-databricks), [building without an emulator](#building-without-an-emulator) and [in three steps](#in-three-steps).
+**Read first:** [ready-made agents](#ready-made-agents), [Snowflake and Databricks](#snowflake-and-databricks), [building without an emulator](#building-without-an-emulator) and [in three steps](#in-three-steps).
 
 **Ask the engineer**
 
 1. Snowflake, Databricks or both, and which one owns which numbers?
-2. Does every person who may ask already have an account there?
-3. Who answers when a number looks wrong?
+2. Would a link to CoWork or Genie One be enough for now? It takes no work and shows whether people want it.
+3. Does every person who may ask already have an account there?
+4. Who answers when a number looks wrong?
+5. May the vendor store the questions? (Legal knows.)
 
 **Watch out**
 
-- **Start with a small experiment in the trial, before any design.** Can our token swap sign a person in there? Do its row rules count? What exactly comes back? It's small, and it decides the rest.
+- **Start with a small experiment in the trial, before any design.** Can our token swap sign a person in there? Do its row rules count? What exactly comes back, through MCP and through the platform's own API? It's small, and it decides the rest.
 - The trial ends after 30 or 14 days. So write the stand-in and the questions first.
 - Never connect the tool that runs any query.
+- If the agent asks for permission to change something, the answer is no.
 - An answer can take a minute. The page has to say what it's waiting for.
+- Hanging up doesn't stop [Genie One](https://learn.microsoft.com/azure/databricks/genie-one/api#recover-from-a-dropped-connection) either. The adapter has to cancel.
 - A click on "April" is a new request with all its checks, not a trick on the page.
 
-**How we prove it:** the 20 questions get the right numbers. Two people with different rights see different rows. The stand-in and the real platform give our agent the same kind of reply.
+**How we prove it:** the 20 questions get the right numbers, and the same ones as in CoWork or Genie One. Two people with different rights see different rows. The stand-in and the real platform give our program the same kind of reply. In a test, the documents page runs with a ready-made agent instead of an LLM, and only the settings differ.
 
 **Slices**
 
 1. The experiment, written up in one page
 2. The stand-in
-3. The small agent, with slow answers and time limits
-4. Numbers as a block, then choosing a month
-5. The test questions against the real platform
+3. The adapter, with slow answers, Stop and time limits
+4. The numbers page: question in, answer out, tables as our blocks
+5. Numbers as a block, then choosing a month
+6. The test questions against the real platform
 
 ### Part 9: The orchestrator
 
@@ -3477,6 +3603,7 @@ This is the part the others lead to.
 ### After the nine parts
 
 - **Agent after agent.** From here on, a new agent is a checklist ([chapter 2](#adding-an-agent-step-by-step)), not a part.
+- **More ready-made agents**, such as Microsoft 365 Copilot for mails, meetings and files, or the agents of business software. Each one needs a small adapter and an owner. **New**
 - **Agents that do something.** The third step of A2UI: a form, a preview of the change, a click to confirm. It starts with one harmless action in one application. **New**
 - **Agents of other teams**, once the first team wants to build its own.
 
@@ -3488,7 +3615,7 @@ This is the part the others lead to.
 
 ## 21. All decisions
 
-Numbers 1 to 34 are those of the list the engineer approved on 30 December 2026. Numbers 35 to 46 came one day later, with the real size and the grand plan. They changed some of the older ones, and those say so. Points 4 and 20 to 26 become standards, 8 and 19 go into the design system, 9 is a setting in GitHub, and the others become ADRs. Once written there, those files count, not this table.
+Numbers 1 to 34 are those of the list the engineer approved on 30 December 2026. Numbers 35 to 47 came one day later, with the real size and the grand plan. They changed some of the older ones, and those say so. Points 4 and 20 to 26 become standards, 8 and 19 go into the design system, 9 is a setting in GitHub, and the others become ADRs. Once written there, those files count, not this table.
 
 All of them get written down together, before the code of part 1. They can still change while a later part is being designed. That's normal here, because the parts get built one at a time and may rearrange earlier ones. When a part's technical needs conflict with an ADR or a standard, that rule must be challenged, and the engineer decides whether it stays, gets an exception, changes, is retired or is replaced. Once the part's desired state is accepted, the code respects them. [`AGENTS.md`](../AGENTS.md) has the exact rules.
 
@@ -3540,6 +3667,7 @@ All of them get written down together, before the code of part 1. They can still
 | 44 | The owner of a file decides who may read it. Our search can work for files that live in another application. | Applications keep their own files, and their rules sit there | All files moved into our own store | 2, 3, 7 |
 | 45 | Cost doesn't decide the design. Heavy costs are expected. | It's an ambitious project | Choosing the cheapest design | now |
 | 46 | Everything is developed on one Mac first, in containers with Podman, and tested there at full size | Ideas can be tried without paying for them | Developing in the cloud | 1 |
+| 47 | We build our own specialists, the orchestrator and the pages, and ready-made agents join them where they know their data better | Each product is best at its own data, and none knows everything | Building everything ourselves. One ready-made product for everything. | 8 |
 
 **Also decided, without a number**
 
@@ -3571,6 +3699,9 @@ They came up while writing this plan. The engineer can say yes now, or when the 
 | Agents never rate or recommend people | It would be risky for people and for the company. | 7 | [8](#questions-about-people) |
 | Every agent gets an identity made for agents in Entra | Somebody answers for each agent, and IT can see it and switch it off. | 7 | [4](#setting-up-entra) |
 | An agent answers only its own page and the orchestrator | A new program can't quietly start asking. | 9 | [9](#the-same-person-at-every-step) |
+| On the page of a ready-made agent, no LLM of ours stands in between | It would only take time, and it could get a number wrong. | 8 | [9](#ready-made-agents) |
+| One direction per product: we ask it, or it asks us | Otherwise a question can run in circles. | 8, 9 | [9](#ready-made-agents) |
+| Microsoft 365 Copilot joins last, or only with its reading permission | Asking it always includes the right to change things. | after 9 | [9](#ready-made-agents) |
 | One level only: agents don't ask each other | Otherwise nobody understands where an answer came from. | 9 | [9](#rules-for-connected-agents) |
 | Questions from the combined page don't show up on the agents' own pages | People would wonder where they come from. | 9 | [9](#whose-conversation-is-it) |
 
@@ -3601,8 +3732,8 @@ Older messages and notes may still say the left column.
 | MCP between agents, which had replaced A2A for a day | A2A between agents, MCP for data | With an orchestrator as the goal, agents must be able to ask back and be stopped. The engineer was right. |
 | The connected systems as an extra at the end | The orchestrator as the goal, and every agent built for it | The engineer's grand plan |
 | Prices as an argument against more agents | Correct answers, access and upkeep decide | The engineer expects heavy costs. |
-| Asking again whether to buy a ready-made product | We build it | The engineer decided it. |
-| Snowflake as an agent of our own in its own service | Snowflake's or Databricks' own agent as a source | They maintain it, and they know their data better. |
+| Either build everything or buy a ready-made product | Both: our own specialists, orchestrator and pages, with ready-made agents among the specialists | Each product is best at its own data. The engineer decided it. |
+| Snowflake as an agent of our own in its own service | Snowflake's or Databricks' own agent as one of our specialists, behind a page of ours | They maintain it, and they know their data better. |
 
 ## 22. Questions for others
 
@@ -3614,7 +3745,7 @@ Older messages and notes may still say the left column.
 4. May the app read who is in a group? We need that to reach managers who have never signed in.
 5. Is there Microsoft 365, and may the app send from one mailbox?
 6. Who sets up the app in the company's tenant, and in which Azure subscription and region does it run?
-7. Does the company already have Snowflake or Databricks, and who runs it? Does every employee have an account there?
+7. Does the company already have Snowflake or Databricks, and who runs it? Does every employee have an account there? Do people already use CoWork, Genie One or Microsoft 365 Copilot?
 8. Which applications have an API, and does it accept Entra's tokens?
 9. Which applications keep files of their own, and can they tell others who may read them? **New**
 10. Where do these applications run, and how can Azure reach them?
@@ -3634,6 +3765,7 @@ Older messages and notes may still say the left column.
 8. May an LLM summarise survey comments, and what do participants have to be told? **New**
 9. How long may full records be kept if they contain HR data? The time can't be shortened later. **New**
 10. If one question leaves records in several systems, may they be kept for different lengths of time? **New**
+11. May questions and answers also be stored at Snowflake, Databricks or Microsoft? For how long, and who can delete them there? **New**
 
 **For teams that want an agent for their application**
 
@@ -3653,6 +3785,7 @@ All **New**:
 3. What exactly do words such as "due for promotion" or "active customer" mean, and where is that written down?
 4. How fresh is the data?
 5. Who looks at it when a number seems wrong?
+6. Does your application already have an agent of its own? Is it fine if that agent tells someone that they have no access to something?
 
 **For our own tests**
 
@@ -3667,6 +3800,7 @@ All **New**:
 9. Does the daily count find a lost audit entry?
 10. Does the full path of a question hold at 80 a second with our real services, the BFF, Dapr and sign-in?
 11. Can a screen reader follow an answer that arrives in blocks?
+12. How many of our test questions do the ready-made agents get right, and what do they say to someone without rights?
 
 ## 23. Left out on purpose
 
@@ -3686,7 +3820,8 @@ All **New**:
 | A page to manage systems and sources | Connecting a source is a decision, so it goes through a pull request. | Dozens of sources |
 | Putting answers from all people into one cache | Two people may get different answers to the same question. | Nothing |
 | A gateway in front of the LLM | One system can count its own tokens. | Several systems that share one limit |
-| Charts and downloads in answers | Tables answer most questions, and a download leaves our protection. | People asking for them |
+| Charts and downloads in answers | Tables answer most questions, and a download leaves our protection. | People asking for them. Snowflake's agent already describes its charts as data, so our page could draw them. |
+| Our agents inside other products, such as Copilot Studio, CoWork or Genie One | People find everything in one place, where we keep the chats. And if we ask a product, it shouldn't also ask us. | People who never leave those products. Our agents already have the door for it. |
 | Searching the internet | Answers come from the company's own sources. | A clear need. It would also open a way for data to leave. |
 | Microsoft Purview | It can't be tried without paying, and needs Microsoft 365 E5 plus usage fees. | The company already has it. There's a ready-made part for Agent Framework. |
 | Cosmos DB | No agent has to keep anything yet. | The first one that does |
@@ -3805,9 +3940,9 @@ All tests ran in December 2026 on the development Mac, with made-up data and thr
 |---|---|
 | A2A | "Agent to agent", the open standard in which our agents ask each other |
 | A2UI | "Agent to user interface", the open standard in which an agent describes a table or a form as data |
-| Adapter | A small service that offers an older application as a source |
+| Adapter | A small piece of ours that translates: it offers an older application as a source, or it lets our core ask a ready-made agent |
 | ADR | A short file that records one architecture decision and its reason |
-| Agent | An LLM with instructions and tools it may use. Ours are specialists for one application or one kind of data. |
+| Agent | An LLM with instructions and tools it may use. Each one is a specialist for one application or one kind of data. |
 | Agent card | A small file in which an agent introduces itself: what it knows and how to ask it |
 | Agent ID | An agent's own identity in Entra, with a person who answers for it |
 | App registration | How Entra knows our app |
@@ -3838,6 +3973,7 @@ All tests ran in December 2026 on the development Mac, with made-up data and thr
 | Place | Where a document is filed: department, subdepartment or product, project |
 | Prompt injection | Text that tries to give the LLM orders |
 | RAG | Retrieval-augmented generation: search first, then let the LLM answer from what was found |
+| Ready-made agent | An agent that a vendor built and maintains, such as the one behind Snowflake's CoWork. It joins ours through a small adapter. |
 | Regular search | Search without an LLM |
 | Retention period | How long something must be kept |
 | Semantic view | Where Snowflake keeps what business words mean |
@@ -3855,6 +3991,7 @@ All tests ran in December 2026 on the development Mac, with made-up data and thr
 | Trace | One request's path through all services, with times |
 | Vector | The list of numbers from the embedding model |
 | Vectorize | Turn text into such numbers |
+| Work IQ | Microsoft's service through which other programs can ask Microsoft 365 Copilot and search its data |
 
 ## 26. Settings that worked
 
