@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "microsoft-learn": {
+      "type": "http",
+      "url": "https://learn.microsoft.com/api/mcp"
+    },
+    "angular-cli": {
+      "command": "npx",
+      "args": ["-y", "@angular/cli@22.3.2", "mcp"],
+      "env": { "NG_CLI_ANALYTICS": "false" }
+    },
+    "aspire": {
+      "command": "aspire",
+      "args": ["agent", "mcp"],
+      "env": { "ASPIRE_CLI_TELEMETRY_OPTOUT": "true" }
+    },
+    "nuget": {
+      "command": "dnx",
+      "args": ["NuGet.Mcp.Server@1.4.23", "--source", "https://api.nuget.org/v3/index.json", "--yes"],
+      "env": { "DOTNET_CLI_TELEMETRY_OPTOUT": "1" }
+    }
+  }
+}
