@@ -212,8 +212,8 @@ Why: each rule is tested with a made-up person who may and one who may not. In a
 Not taken: an in-memory database, which behaves differently from Azure SQL. Real sign-ins in automated tests, which need stored passwords. Real sign-in is checked by hand before a release.
 
 ### D17. Everything runs on one computer first, also at full size
-Why: one command starts everything in containers with rootless Podman, with the same database engine as in Azure and no paid service. In a test, the development Mac carried 80 questions a second with a stand-in for the LLM. That test left out the BFF and the sign-in, so this part repeats it with them. Each later part can prove early that it's still fast enough.
-Not taken: starting each program by hand. A shared development database in Azure, which needs a connection. Load tests only before go-live, when a slow design is expensive to change.
+Why: one command starts everything. Our own programs run directly on the computer, where a change shows up quickly and can be debugged. The database and other helpers run in containers with rootless Podman. The database engine is the same as in Azure, and no paid service is needed. In a test, the development Mac carried 80 questions a second with a stand-in for the LLM. That test left out the BFF and the sign-in, so this part repeats it with them. Each later part can prove early that it's still fast enough.
+Not taken: starting each program by hand. Our own programs in containers too, which is closer to Azure, but every change would need a new image first. A shared development database in Azure, which needs a connection. Load tests only before go-live, when a slow design is expensive to change.
 
 ### D18. The page uses Angular Material with a calm, neutral look
 Why: black, white and grey, with colour only where it means something. Material comes from the Angular team and has the forms, lists and dialogs the app will need. The wording is plain. Fonts come from our own server, so no employee's browser contacts Google.
@@ -258,7 +258,7 @@ The ADRs, the standards and the design system go into the decisions pull request
 **ADRs this part needs**
 
 - One design runs as many systems: every application that should be intelligent gets its own agent, page and data
-- Everything is developed and load-tested on one computer first, in containers that Aspire starts with rootless Podman
+- Everything is developed and load-tested on one computer first. Aspire starts our own programs directly, and the database and other helpers in containers with rootless Podman.
 - Angular for the app
 - .NET 11 for all services
 - The BFF signs people in, and the services behind it hold every rule
@@ -270,7 +270,7 @@ The ADRs, the standards and the design system go into the decisions pull request
 - Angular's own translation from the first page on
 - The agent is a library inside the chat service, built with Microsoft Agent Framework, without direct access to a database. A ready-made agent can take its place.
 - The page sends only the new question, and the chat service keeps the conversation. It can add messages, but never change or delete them.
-- An answer is a list of blocks, and A2UI brings tables, filters and later forms in three steps
+- An answer is a list of blocks, and the page draws only the kinds it knows
 - Only the person who asked can open a conversation, except for a compliance case that a second member has approved
 - Every LLM call is recorded in full in our own storage, and telemetry gets numbers and an ID
 - Each reply records its outcome, its time, its tokens and every document the LLM was given, cited or not, and reports use these numbers
@@ -297,6 +297,7 @@ The ADRs, the standards and the design system go into the decisions pull request
 - Agents reach data only through MCP, with tools that only read
 - Nobody connects to the database of a company application
 - Ready-made agents join our own ones where they know their data better, first the one of Snowflake or Databricks for business numbers
+- A2UI describes tables and everything after them, in three steps: first showing data, then sorting and filtering, later forms
 - One orchestrator asks the agents, owns no data and decides about no access, and agents talk to each other through A2A
 - Azure Container Apps for hosting, with only the BFF reachable from outside
 
