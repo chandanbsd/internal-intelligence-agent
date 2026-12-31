@@ -10,5 +10,8 @@ readonly conversations = signal<Conversation[]>([]);              // yes: state
 readonly conversations$ = new BehaviorSubject<Conversation[]>([]);  // no: state in RxJS
 ```
 
+## Checked by
+ESLint refuses `BehaviorSubject` and `ReplaySubject`, because they hold state.
+
 ## Exceptions
 None.

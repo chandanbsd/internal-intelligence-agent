@@ -9,5 +9,8 @@ A service answers with a fixed code and the values a sentence needs, never with 
 { "message": "The answer stopped halfway. Try again." }     // no
 ```
 
+## Checked by
+A test of every error answer: it holds a code from the service's list and no sentence.
+
 ## Exceptions
 The notification service holds the texts of its emails, because nobody has the app open when an email arrives.

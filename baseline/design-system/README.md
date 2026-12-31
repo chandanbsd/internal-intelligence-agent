@@ -10,7 +10,7 @@ Calm and neutral, in black, white and grey, so nothing competes with the answers
 
 ## Colour
 
-Colour appears only when it means something.
+Colour appears only when it means something. These values belong in the theme and nowhere else: components use the theme's names for them, such as `--mat-sys-on-surface`.
 
 | | Light | Dark |
 |---|---|---|

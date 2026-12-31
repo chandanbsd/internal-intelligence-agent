@@ -9,5 +9,8 @@ The_person_who_asked_can_open_the_conversation
 Someone_else_gets_the_same_answer_as_for_a_missing_conversation
 ```
 
+## Checked by
+A test that lists all endpoints of a service and fails for each one without access tests. Whether both tests really cover the rule is for the reviewer.
+
 ## Exceptions
 None.

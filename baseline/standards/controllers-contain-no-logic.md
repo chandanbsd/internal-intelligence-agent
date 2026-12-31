@@ -17,5 +17,8 @@ public async Task<ActionResult<ConversationResponse>> Open(Guid id, Cancellation
 if (conversation.PersonId != User.ToPerson().Id) return NotFound();
 ```
 
+## Checked by
+An architecture test: controllers use the business layer and never the data layer. Whether a controller still decides something is for the reviewer.
+
 ## Exceptions
 None.

@@ -8,5 +8,8 @@ Code, settings, tests, commit messages, issues and pull requests contain no pass
 { "Entra": { "TenantId": "" } }    // the real value is in user secrets
 ```
 
+## Checked by
+GitHub refuses a push with a known kind of secret, and every pull request is scanned once more. Whether a text gives something away about the company is for the reviewer: a public list of forbidden words would give it away too.
+
 ## Exceptions
 None.

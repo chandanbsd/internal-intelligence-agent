@@ -13,5 +13,8 @@ Every sentence, label and tooltip, and every text that only a screen reader read
 const title = $localize`New conversation`;
 ```
 
+## Checked by
+ESLint finds unmarked texts in templates with `@angular-eslint/template/i18n`, and the build fails when a translation is missing. Sentences in TypeScript without `$localize` are for the reviewer.
+
 ## Exceptions
 None. The name and title of a system aren't texts of the app: they come from its settings file.

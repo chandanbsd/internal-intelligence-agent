@@ -9,5 +9,8 @@ GET /conversations/{id}    doesn't exist     404, "notFound"
 GET /conversations/{id}    someone else's    404, "notFound", and an audit entry
 ```
 
+## Checked by
+Microsoft's analyzer for banned APIs refuses `Forbid()` and the status code 403. The access tests compare both answers.
+
 ## Exceptions
 None. Signing in is a different question: a guest is told that guests can't use the app.

@@ -14,5 +14,8 @@ color: #4a525b;
 .mat-mdc-button .mdc-button__label { letter-spacing: 0; }
 ```
 
+## Checked by
+Stylelint refuses literal colours and text sizes, and Material's inner classes. It doesn't read styles inside TypeScript, so components keep them in `.scss` files.
+
 ## Exceptions
 None.
