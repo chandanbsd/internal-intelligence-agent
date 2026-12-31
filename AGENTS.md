@@ -22,3 +22,14 @@ This covers every choice, AI or not: models, vector stores and agent patterns, a
 
 Before you generate code, read `baseline/adr/` and `baseline/standards/`, and before UI code also `baseline/design-system/` if it exists.
 The rest of the baseline's instructions are in `baseline/baseline.md`. Read it before your first task.
+
+## Tools for agents
+
+`.mcp.json` connects you to the documentation and tools of Microsoft Learn, Angular, Aspire and NuGet.
+`.claude/skills/` holds skills from the makers of Aspire, Angular, .NET and Microsoft Agent Framework, next to the baseline's own.
+
+- **Our rules come first.** These skills give general advice. Where one disagrees with the accepted desired state, an ADR, a standard or the design system, follow ours.
+- **Never edit a copied skill.** `skills-lock.json` names the commit each one comes from. Update a skill or a pinned server in a pull request of its own, after reading what changed, because it runs on every developer's computer.
+- **Don't let a tool set up agents by itself.** `aspire agent init` would replace the copies with a plugin that updates itself, and it changes personal settings. Use `--suppress-agent-init` with `aspire new` and `aspire init`, and `--ai-config=none` with `ng new`.
+- **Keep the company out of searches.** They go to servers outside.
+- **Add a tool when a part needs it, from its maker.** Remove it when nobody needs it any more.

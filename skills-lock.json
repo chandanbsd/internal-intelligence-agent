@@ -1,47 +1,128 @@
 {
-  "version": 2,
   "skills": {
+    "agent-framework-builder-dotnet": {
+      "commit": "ad780750a9ef4f39efcf28c93973100c6359ea79",
+      "computedHash": "8c0e6bd39c7a26fc5b04af4b2e23b24ed909e381a4444621f98a802567406c6d",
+      "installMode": "copy",
+      "ref": "ad780750a9ef4f39efcf28c93973100c6359ea79",
+      "skillPath": "skills/agent-framework-builder-dotnet/SKILL.md",
+      "source": "microsoft/agent-framework",
+      "sourceType": "github"
+    },
+    "angular-developer": {
+      "commit": "cc84d0dcd204001988a4ff0214d71c4066f46199",
+      "computedHash": "9b35012ac0bdd4c4c311016b29fecb6cb88a86c344dad3372993dbcaf96b9640",
+      "installMode": "copy",
+      "ref": "cc84d0dcd204001988a4ff0214d71c4066f46199",
+      "skillPath": "skills/dev-skills/angular-developer/SKILL.md",
+      "source": "angular/angular",
+      "sourceType": "github"
+    },
+    "aspire": {
+      "commit": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8",
+      "computedHash": "321b766415a3142ab2860faddd21c0b9dc3b4e1447bc84a5553cbaf0f59df0dd",
+      "installMode": "copy",
+      "ref": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8",
+      "skillPath": ".github/plugins/aspire-skills/skills/aspire/SKILL.md",
+      "source": "microsoft/aspire-skills",
+      "sourceType": "github"
+    },
+    "aspire-init": {
+      "commit": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8",
+      "computedHash": "1d82d8f2cb82db286956909d4743c6f1e9b9fafed0256a21a232af0f33814a68",
+      "installMode": "copy",
+      "ref": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8",
+      "skillPath": ".github/plugins/aspire-skills/skills/aspire-init/SKILL.md",
+      "source": "microsoft/aspire-skills",
+      "sourceType": "github"
+    },
+    "aspire-monitoring": {
+      "commit": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8",
+      "computedHash": "42d4af8d5e8d8b1b7d2f5480b50ff4b958db6687a4e356c4ff86c9488726d678",
+      "installMode": "copy",
+      "ref": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8",
+      "skillPath": ".github/plugins/aspire-skills/skills/aspire-monitoring/SKILL.md",
+      "source": "microsoft/aspire-skills",
+      "sourceType": "github"
+    },
+    "aspire-orchestration": {
+      "commit": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8",
+      "computedHash": "2c52943de4e03a0427f42885013dafbc4e0d9e32bbfa7deb74295b1e9a1717f7",
+      "installMode": "copy",
+      "ref": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8",
+      "skillPath": ".github/plugins/aspire-skills/skills/aspire-orchestration/SKILL.md",
+      "source": "microsoft/aspire-skills",
+      "sourceType": "github"
+    },
+    "aspireify": {
+      "commit": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8",
+      "computedHash": "6fc33aa17293b93e45ab23d46252c1accbdfd3660ba71f9e7b584892f7e40c59",
+      "installMode": "copy",
+      "ref": "e529b608336cd41c1b1262aa76d00d9e4ef1bff8",
+      "skillPath": ".github/plugins/aspire-skills/skills/aspireify/SKILL.md",
+      "source": "microsoft/aspire-skills",
+      "sourceType": "github"
+    },
     "baseline-begin": {
-      "source": "chandanbsd/baseline-framework",
       "commit": "75c2f056f022f9ed97d71014f9e6a585382b54b6",
-      "sourceType": "github",
+      "computedHash": "4ecb457025ab529ddf6ce6aca434cd0400b8e91cee5bfeba24b281fe3a25d8fc",
       "skillPath": "skills/baseline-begin/SKILL.md",
-      "computedHash": "4ecb457025ab529ddf6ce6aca434cd0400b8e91cee5bfeba24b281fe3a25d8fc"
+      "source": "chandanbsd/baseline-framework",
+      "sourceType": "github"
     },
     "baseline-brainstorm": {
-      "source": "chandanbsd/baseline-framework",
       "commit": "75c2f056f022f9ed97d71014f9e6a585382b54b6",
-      "sourceType": "github",
+      "computedHash": "9f838abffdc592933ee42d825b87097021ac9e5d4a26dc4cd1bcd9a31feb188d",
       "skillPath": "skills/baseline-brainstorm/SKILL.md",
-      "computedHash": "9f838abffdc592933ee42d825b87097021ac9e5d4a26dc4cd1bcd9a31feb188d"
+      "source": "chandanbsd/baseline-framework",
+      "sourceType": "github"
     },
     "baseline-design-system": {
-      "source": "chandanbsd/baseline-framework",
       "commit": "75c2f056f022f9ed97d71014f9e6a585382b54b6",
-      "sourceType": "github",
+      "computedHash": "2a585b2d2d649406d1e1224e8fca85f31ba29d5540a0b0a6adf5b36e015502de",
       "skillPath": "skills/baseline-design-system/SKILL.md",
-      "computedHash": "2a585b2d2d649406d1e1224e8fca85f31ba29d5540a0b0a6adf5b36e015502de"
+      "source": "chandanbsd/baseline-framework",
+      "sourceType": "github"
     },
     "baseline-documentation": {
-      "source": "chandanbsd/baseline-framework",
       "commit": "75c2f056f022f9ed97d71014f9e6a585382b54b6",
-      "sourceType": "github",
+      "computedHash": "976a0b1406ad6994d5f2fae23247cdd95df17f21cce81c4a853186f4ff2b0a9c",
       "skillPath": "skills/baseline-documentation/SKILL.md",
-      "computedHash": "976a0b1406ad6994d5f2fae23247cdd95df17f21cce81c4a853186f4ff2b0a9c"
+      "source": "chandanbsd/baseline-framework",
+      "sourceType": "github"
     },
     "baseline-init": {
-      "source": "chandanbsd/baseline-framework",
       "commit": "75c2f056f022f9ed97d71014f9e6a585382b54b6",
-      "sourceType": "github",
+      "computedHash": "dd13a0898ef8a1effa45a50c73fb0defa0badd1353e4d5f1e862beebc2153bbf",
       "skillPath": "skills/baseline-init/SKILL.md",
-      "computedHash": "dd13a0898ef8a1effa45a50c73fb0defa0badd1353e4d5f1e862beebc2153bbf"
+      "source": "chandanbsd/baseline-framework",
+      "sourceType": "github"
     },
     "baseline-refactor": {
-      "source": "chandanbsd/baseline-framework",
       "commit": "75c2f056f022f9ed97d71014f9e6a585382b54b6",
-      "sourceType": "github",
+      "computedHash": "d1c0ce6aa4031ada705d9ec2dbfc06a78bb643d45381431c23ad97225a7cddab",
       "skillPath": "skills/baseline-refactor/SKILL.md",
-      "computedHash": "d1c0ce6aa4031ada705d9ec2dbfc06a78bb643d45381431c23ad97225a7cddab"
+      "source": "chandanbsd/baseline-framework",
+      "sourceType": "github"
+    },
+    "dotnet-webapi": {
+      "commit": "33c0c744b09ba5c8c0f73b0ec12cbedbc8806412",
+      "computedHash": "5b726911196035f6604bc560dd10db50d308744e9881ddb66c8489c449279191",
+      "installMode": "copy",
+      "ref": "33c0c744b09ba5c8c0f73b0ec12cbedbc8806412",
+      "skillPath": "plugins/dotnet-aspnetcore/skills/dotnet-webapi/SKILL.md",
+      "source": "dotnet/skills",
+      "sourceType": "github"
+    },
+    "optimizing-ef-core-queries": {
+      "commit": "33c0c744b09ba5c8c0f73b0ec12cbedbc8806412",
+      "computedHash": "a2b00ae9fb490c274cd8fc32e76a701a7702a973892a537c2a4bbb451fcd2d9d",
+      "installMode": "copy",
+      "ref": "33c0c744b09ba5c8c0f73b0ec12cbedbc8806412",
+      "skillPath": "plugins/dotnet-data/skills/optimizing-ef-core-queries/SKILL.md",
+      "source": "dotnet/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
