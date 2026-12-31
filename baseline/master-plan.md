@@ -111,17 +111,17 @@ flowchart TB
         adm["Administrators<br/>link groups"]
         comp["Compliance<br/>opens cases"]
     end
-    app["1 · Angular app<br/>chat, documents, approvals,<br/>alerts, cases"]
-    entra["1 · Entra ID<br/>people, groups,<br/>app roles"]
-    bff["1 · BFF<br/>signs people in,<br/>forwards requests"]
+    app["1 · Angular app<br/>chat, documents, approvals, alerts, cases"]
+    entra["1 · Entra ID<br/>people, groups, app roles"]
+    bff["1 · BFF<br/>signs people in, forwards requests"]
     people --> app
     app -->|"session cookie"| bff
     entra -->|"who it is"| bff
 
     subgraph inside["Our services, no public address"]
         api["1 · API<br/>every access rule"]
-        bot["1 and 3 · Assistant<br/>first a stand-in,<br/>then the LLM"]
-        bus(["3 · Events<br/>Dapr over<br/>Service Bus"])
+        bot["1, 3 · Assistant<br/>first a stand-in, then the LLM"]
+        bus(["3 · Events<br/>Dapr over Service Bus"])
         back["3 · Background<br/>service<br/>reads, vectorizes"]
         note["4 · Notification<br/>service<br/>alerts, emails"]
         mon["5 · Monitoring<br/>service<br/>audit, cases"]
@@ -135,9 +135,9 @@ flowchart TB
     bus --> note
     mon --> bus
 
-    models["3 · Models<br/>LLM for words,<br/>embedding model<br/>for search"]
+    models["3 · Models<br/>LLM for words, embedding model for search"]
     blob[("2 · Blob Storage<br/>PDF files")]
-    sql[("1 · Azure SQL<br/>everything<br/>except files")]
+    sql[("1 · Azure SQL<br/>everything except files")]
     mail["4 · Mail server"]
     bot --> models
     back --> models
@@ -149,7 +149,7 @@ flowchart TB
     mon --> sql
     note --> mail
 
-    later["Later · Snowflake agent,<br/>Cosmos DB for<br/>agents' own data"]
+    later["Later<br/>Snowflake agent, Cosmos DB for agents' own data"]
     bot -.-> later
 
     classDef p1 fill:#dbe7ff,stroke:#2f5fb3,color:#15181b
