@@ -1,15 +1,20 @@
 # 00001 Sign-in and chat page
-date: 2026-12-30
+date: 2026-12-31
 
-The first of five parts of an internal assistant that will answer employees' questions from company documents:
+The company gets one intelligence that grows agent by agent. Every application that should be intelligent gets its own agent, with its own page and data. Later, an orchestrator asks all of them on one combined page.
+
+The first agent answers questions from company documents. It's built in six parts:
 
 1. **Sign-in and chat page** (this file)
 2. Departments and documents
-3. Answers from documents, with a local LLM
-4. Notifications
-5. Compliance monitoring
+3. Regular search
+4. AI answers, with a local LLM
+5. Notifications
+6. Compliance
 
-Each part gets its own file here. This one builds everything a question passes through, with a fixed test reply where the LLM will be.
+After that come a second agent, business numbers from Snowflake or Databricks, and the orchestrator. Each part gets its own file here, and a later one may change what an earlier one built.
+
+This part builds everything a question passes through, with a fixed test reply where the LLM will be. Every later agent uses the same pieces.
 
 ## End state
 
@@ -17,225 +22,272 @@ A made-up employee signs in, asks a question and sees a test reply arrive word b
 
 ```mermaid
 flowchart TB
-    app["Angular app"] --> bff["BFF<br/>sign-in and session"]
-    entra["Entra ID<br/>development tenant"] -->|identity| bff
-    bff --> api["API<br/>all rules"]
-    api --> bot["Assistant library<br/>fixed test reply"]
-    api --> sql[("Azure SQL<br/>people, conversations,<br/>audit log")]
+    entra["Entra ID<br/>development tenant"]
+    app["Angular app"]
+    subgraph sys["One system"]
+        bff["BFF<br/>sign-in and session"]
+        chat["Chat service<br/>conversations, all rules"]
+        agent["Agent library<br/>fixed test reply"]
+        db[("Chats database<br/>conversations,<br/>audit entries")]
+        bff -->|"person's token"| chat
+        chat --> agent
+        chat --> db
+    end
+    app -->|"session cookie"| bff
+    entra -->|"who it is"| bff
 ```
 
-*Everything goes through the API, so each rule lives in one place.*
+*The chat service checks every request itself. Later services stand next to it, each with its own database. A second system is the same picture once more, with another name.*
 
 ```mermaid
 sequenceDiagram
     actor P as Person
     participant B as BFF
-    participant A as API
-    participant D as Azure SQL
-    P->>B: Question
-    B->>A: Question with the<br/>person's token
-    A->>D: Save the question
+    participant C as Chat service
+    participant D as Chats database
+    P->>B: The new question,<br/>nothing else
+    B->>C: Question with the<br/>person's token
+    C->>D: Save the question
     loop word by word
-        A-->>B: Next word
-        B-->>P: Next word,<br/>unchanged
+        C-->>B: Next words
+        B-->>P: Next words,<br/>unchanged
     end
-    A->>D: Save the reply
+    C->>D: Save the reply
 ```
 
 *The question is saved before the reply starts. If the person presses Stop, the words so far are saved and marked as stopped.*
 
 ```mermaid
 erDiagram
-    PERSON ||--o{ CONVERSATION : owns
     CONVERSATION ||--o{ MESSAGE : contains
-    PERSON |o--o{ AUDIT_ENTRY : causes
-    PERSON {
-        guid tenant_id
-        guid object_id
-        string name
-    }
+    MESSAGE ||--|{ BLOCK : "is made of"
     CONVERSATION {
+        guid tenant_id
+        guid person_id
         string title
         datetime started_at
     }
     MESSAGE {
         string author
-        string text
         string outcome
         int duration
         int tokens
     }
+    BLOCK {
+        int number
+        string kind
+        json content
+    }
     AUDIT_ENTRY {
+        guid number
         datetime at
+        string system
+        guid person_id
         string action
         guid subject_id
     }
 ```
 
-*An audit entry holds IDs only: no names and no chat text.*
+*People are only IDs here. Their names stay in Entra, and an audit entry never holds chat text.*
 
 **Signing in**
 
-- [ ] Someone from the development tenant signs in with Entra ID and lands on the chat page. Without signing in, nobody gets any data from the BFF or the API.
-- [ ] The first sign-in creates one row for the person, identified by tenant ID and object ID.
+- [ ] Someone from the development tenant signs in with Entra ID and lands on the chat page, which shows their name. Without signing in, nobody gets any data from the BFF or the chat service.
 - [ ] The browser never gets a token. It has a session cookie that scripts can't read.
+- [ ] A request that another website sends in the person's name is refused.
 - [ ] Guest accounts are refused with a clear message.
 - [ ] A session ends when the person signs out, and after 8 hours at the latest.
 
 **Chatting**
 
 - [ ] The person starts a conversation, asks a question and sees the reply arrive word by word. The reply says that no LLM is connected yet.
-- [ ] Stop ends the reply at once. The words so far stay in the conversation, marked as stopped.
+- [ ] Stop ends the reply at once, in the chat service too. The words so far stay in the conversation, marked as stopped. Closing the tab counts as Stop.
 - [ ] After a reload or a new sign-in, the person's conversations are still there, newest first, each named after its first question.
+- [ ] The page sends only the new question. Everything said before comes from the database, so nobody can change it.
 - [ ] When something fails, the page says what happened and what to do. The question isn't lost.
+- [ ] Every reply is stored as a list of blocks. So far there's one kind of block: text.
 - [ ] Every reply records whether it was completed, stopped or failed, how long it took and how many tokens it used.
 
 **Who can see what**
 
-- [ ] Only the person who started a conversation can list or open it. For everyone else, the answer is the same as for a conversation that doesn't exist.
-- [ ] The audit log records sign-ins, refused sign-ins, new conversations and refused attempts to open one.
-- [ ] The database refuses to change or delete an audit entry, even for its administrator.
+- [ ] Only the person who started a conversation can list, open or continue it. For everyone else, the answer is the same as for a conversation that doesn't exist.
+- [ ] Sign-ins, refused sign-ins, new conversations and refused attempts to open one each leave an audit entry. A change and its entry are saved together or not at all.
+- [ ] The chat service can add audit entries, but it can't change or delete them.
 
 **The page**
 
 - [ ] The conversations are on the left and the open one is on the right. On a phone, the list is behind a menu button.
-- [ ] The page follows the design system in light and dark. It meets WCAG 2.2 AA and works with the keyboard alone.
+- [ ] The page follows the design system in light and dark. It meets WCAG 2.2 AA and works with the keyboard alone. A screen reader reads a reply once it's complete, not word by word.
 - [ ] A fixed line says: "Answers come from an AI and can be wrong. Chats are kept and can be reviewed."
 - [ ] All texts are in English and marked for translation. A text that isn't marked fails the checks.
+- [ ] The page loads nothing from other servers, not even fonts. HTML in a question or a reply is shown as plain text.
+
+**Ready for more systems**
+
+- [ ] The system's name and title come from a settings file. If the file is wrong or incomplete, nothing starts and the message says why.
+- [ ] The tests run two systems with different names next to each other. A session, a token or a conversation from one is worthless in the other.
 
 **Seeing what happens**
 
-- [ ] In the Aspire dashboard, one question can be followed from the BFF through the API to the database, with the time to the first word, the total time and the tokens.
+- [ ] In the Aspire dashboard, one question can be followed from the BFF through the chat service to the database, with the time to the first word, the total time and the tokens.
 - [ ] Telemetry and logs never contain questions, replies, names or access tokens.
 - [ ] A stopped reply doesn't count as an error, and tokens are counted once.
 
 **Running and checking it**
 
-- [ ] One command starts everything on a developer's computer. It needs no paid service.
-- [ ] A script sets up a development tenant with the app registrations and made-up people. Running it again changes nothing.
+- [ ] One command starts everything on a developer's computer. It needs no paid service, and only the sign-in needs the internet.
+- [ ] A script sets up a development tenant with the app registrations and made-up people, for one system or for two. Running it again changes nothing.
 - [ ] Every pull request is built and tested. That includes the access rules against a real database, translation marks, accessibility, vulnerable packages and secrets.
+- [ ] On the development Mac, 28 questions a second for ten minutes and then 80 a second for ten minutes are all answered word by word. That's the average and the peak of 10,000 people.
 - [ ] Changes reach `main` only through a pull request whose checks pass.
 - [ ] The repository contains no secrets and nothing about the company.
 
-**Not in this part:** documents, departments and levels, an LLM, notifications, compliance monitoring, deleting conversations, languages other than English, and running in Azure.
+**Not in this part:** documents, departments and levels, search, an LLM, notifications, compliance monitoring, a second agent, deleting conversations, languages other than English, and running in Azure.
 
 ## Arrival decisions
 
-### D1. Build in five parts, with the LLM third
-Why: each part ends with something to try. How good the answers are is the biggest unknown, so the LLM comes as soon as there are documents to answer from.
-Not taken: notifications before the LLM, because until real people use the app a list of waiting documents is enough. One file for the whole foundation, too big to review. Testing answer quality before anything else, because the engineer wants the foundation first.
+### D1. The documents agent comes first, in six parts
+Why: documents are the simplest data, because we store them ourselves. Each part ends with something to try, and each file may improve what came before. Search comes before the LLM, because an answer can only be as good as the passages behind it.
+Not taken: one file for the whole foundation, too big to review. Testing answer quality before anything else: who may see what shapes every part and is the hardest thing to add later, so it goes first. Notifications before the LLM: until real people use the app, a list of waiting documents is enough.
 
-### D2. The BFF signs people in and the API holds every rule
-Why: tokens stay out of the browser, and each rule exists once. The API has a controller, a business and a data layer. The BFF has controllers and a library that calls the APIs, because more APIs will follow.
-Not taken: the browser calling the API directly, which puts tokens within reach of scripts. BFF and API in one program, which mixes sign-in with the rules.
+### D2. The same programs run as many systems
+Why: every application that should be intelligent gets its own agent, page and data. If the name and everything else that differs comes from settings, the next system needs no new code, and a failure stays in one system. The tests run two from the start, because code that has only ever seen one system quietly assumes that there is only one.
+Not taken: one large system for the whole company, where one wrong setting shows everything to everyone. A copy of the code for each system, where every fix has to be made many times. Making it general later, when every such assumption has to be found again.
 
-### D3. The BFF forwards replies unchanged, word by word
-Why: a reply can take a while, so people should see it grow. It only flows from the server to the browser, so server-sent events are enough. Tested, including that Stop in the browser ends the work in the API.
+### D3. The BFF signs people in, and the services behind it hold every rule
+Why: tokens stay out of the browser, and each rule exists once. A service has a controller, a business and a data layer. The BFF has controllers and a library that calls the services, because more of them will follow. Since the browser sends the session cookie by itself, the BFF refuses requests from other websites.
+Not taken: the browser calling the services directly, which puts tokens within reach of scripts. BFF and chat service in one program, which gives the program with the public address access to the database.
+
+### D4. The chat service is a service of its own, with its own database
+Why: chats, documents, search and compliance change for different reasons and need different protection. No service ever reads the database of another one. This is the first of them, and the others arrive with their parts.
+Not taken: one API and one database for everything, our first plan. One wrong setting there would open all data at once, and every change of a table would touch everything.
+
+### D5. The BFF forwards replies unchanged, word by word
+Why: a reply can take a while, so people should see it grow. It only flows from the server to the browser, so server-sent events are enough. In a test, Stop in the browser ended the work in the service behind the BFF at the same moment. Closing the tab looks the same to the server, so it counts as Stop.
 Not taken: WebSockets or SignalR, which also carry messages the other way and add parts we don't need here.
 
-### D4. Entra ID for sign-in, with a separate development tenant
-Why: it's what the company will use, and made-up people keep real employees out of development. The setup is a script, so it can be repeated for the company's tenant.
-Not taken: Keycloak, one more server to run. The company's tenant from the start, which would put real people into development.
+### D6. The page sends only the new question
+Why: the chat service keeps the conversation. Otherwise someone could change what was said before, or bring back an answer that they may no longer see.
+Not taken: AG-UI, an open standard for chat pages. There, the page sends the whole conversation each time, and the server has to believe it.
 
-### D5. A person's row is created on their first sign-in
-Why: the app needs only people who use it. Tenant ID and object ID never change, while names and email addresses do.
-Not taken: a background service that copies all users from Entra, which holds data the app doesn't need and can be out of date.
+### D7. A reply is a list of blocks
+Why: later replies hold sources, tables and numbers next to text. With blocks from the start, no old conversation ever has to be converted. The page draws only kinds of blocks it knows, so a reply can't put anything else on it.
+Not taken: one text per message. HTML inside a reply, where one trick could show a false sign-in form. Choosing the format for tables now, because the first one arrives with the second agent.
 
-### D6. Conversations live in Azure SQL, one row per message
-Why: conversations, access rules and later the text passages for search belong together. In a test with 5 million messages, a year for 1,000 people, opening a conversation took under a millisecond.
-Not taken: Cosmos DB with one growing item per conversation, which slowed from 5 to 60 ms after 1,000 messages. PostgreSQL, because Azure SQL covers both kinds of search we plan and fits the rest of Azure.
+### D8. Entra ID for sign-in, with a separate development tenant
+Why: it's what the company will use, and made-up people keep real employees out of development. Each system has its own app registrations, so a token for one is worthless in another. The setup is a script, so it can be repeated for the next system and for the company's tenant.
+Not taken: Keycloak, one more server to run. The company's tenant from the start, which would put real people into development. A fake sign-in for development, because one that reached production would let anyone in.
 
-### D7. A stand-in gives a fixed test reply
-Why: every layer can be built and tested before an LLM adds its own uncertainty. The stand-in sits behind the same interface as the LLM, so only the stand-in is replaced later.
+### D9. The chat service knows people only by their IDs
+Why: it needs nothing else. The page takes the person's name from their sign-in. Tenant ID and object ID never change, while names and email addresses do. A table of people comes with part 2, because departments and documents need one.
+Not taken: storing names next to the chats, a second copy that can be out of date. A background job that copies all users from Entra, which holds data the app doesn't need.
+
+### D10. Conversations live in Azure SQL, one row per message
+Why: a message and its audit entry can be saved together, and before anything is deleted, a service can ask whether the company has to keep it. In a test, 200 people saving without a pause managed 3,551 questions with replies a second. We plan for 28.
+Not taken: Cosmos DB, which would also work, but its automatic deletion can't ask anyone first. With one growing item per conversation, a save slowed from 5 to 60 ms after 1,000 messages. PostgreSQL, because Azure SQL covers both kinds of search we plan and fits the rest of Azure.
+
+### D11. A stand-in gives a fixed test reply
+Why: every layer can be built and tested before an LLM adds its own uncertainty. The stand-in sits behind the same interface as the LLM, so only the stand-in is replaced later. It writes about as fast as a quick LLM, so the load tests are realistic.
 Not taken: a reply made up in the page, which tests nothing behind it. A local LLM from the start, because wrong answers and broken plumbing would be hard to tell apart.
 
-### D8. The assistant is its own library inside the API
-Why: it's built with Microsoft Agent Framework and gets data only through the API's business layer, so it can't bypass the access rules. A build check enforces this. More agents can be added next to it.
-Not taken: a separate service now. An agent gets one when it has its own secrets, its own team or its own load.
+### D12. The agent is a library of its own inside the chat service
+Why: it's built with Microsoft Agent Framework and can't reach the database, so it can't bypass the access rules. A build check enforces this. Later it gets data only through tools that check the person again.
+Not taken: agent code in the business layer, where nothing would keep it away from the data. One more service just for the agent, because the chat service already is that service: every later agent runs in its own copy of it.
 
-### D9. Only the person who asked can open a conversation
-Why: people ask about personal matters. A refused request looks like a missing conversation, so nobody can find out that it exists. Compliance gets a way in with part 5, through a case that a second member approves.
+### D13. Only the person who asked can open a conversation
+Why: people ask about personal matters. A refused request looks like a missing conversation, so nobody can find out that it exists. Compliance gets a way in with part 6, through a case that a second member approves.
 Not taken: access for administrators of the app, who don't need chats for their work.
 
-### D10. The audit log starts now and can't be edited
-Why: a log that starts later has a hole at the beginning. Azure SQL can refuse changes to a table even for its administrator, and in a test this cost no speed. Because entries can never be deleted, they hold IDs only. Later, only columns that may stay empty can be added, so the ones every entry needs are planned for all five parts now.
-Not taken: a normal table, which an administrator could edit. Event Hubs as the log, because it forgets events after days. Starting with part 5.
+### D14. Every change saves its audit entry in the same step
+Why: a log that starts later has a hole at the beginning, and this way no change can happen without its entry. The BFF has no database, so it reports sign-ins to the chat service. With part 6, all entries travel into one log shared by all systems, which nobody can change, not even an administrator. That's early enough, because real employees only come after part 6. Entries hold IDs only, because that shared log can never forget a name.
+Not taken: a table in each service that can only grow, our first plan. It could never get smaller, and with 10,000 people it would gain hundreds of millions of rows a year. Writing straight into a shared log, because then nobody could chat while it's down. Starting with part 6.
 
-### D11. Chats are kept in full in our database, and telemetry points to them
-Why: every access to a chat then follows our rules and shows up in our audit log. Telemetry gets the numbers and an ID that leads to the full record. With part 3, that record also holds everything the LLM was given.
-Not taken: the text in Azure Monitor's protected table, a second way to the chats that can't ask for a reason and doesn't show up in our audit log.
+### D15. Telemetry gets numbers and IDs, never texts
+Why: every access to a chat then follows our rules and shows up in the audit log. From part 4 on, everything the LLM gets and returns is kept in our own storage, and telemetry points to it.
+Not taken: the texts in Azure Monitor's protected table, a second way to the chats that can't ask for a reason and doesn't show up in our audit log.
 
-### D12. Access rules are tested through the real API and database
+### D16. Access rules are tested through the real service and database
 Why: each rule is tested with a made-up person who may and one who may not. In a trial, this caught a filter broken on purpose, and 240 checks took 0.3 seconds. The test sign-in exists only in the test project.
 Not taken: an in-memory database, which behaves differently from Azure SQL. Real sign-ins in automated tests, which need stored passwords. Real sign-in is checked by hand before a release.
 
-### D13. The page uses Angular Material with a calm, neutral look
-Why: black, white and grey, with colour only where it means something. Material comes from the Angular team and has the forms, lists and dialogs the app will need. The wording is plain.
+### D17. Everything runs on one computer first, also at full size
+Why: one command starts everything in containers with rootless Podman, with the same database engine as in Azure and no paid service. In a test, the development Mac carried 80 questions a second with a stand-in for the LLM. That test left out the BFF and the sign-in, so this part repeats it with them. Each later part can prove early that it's still fast enough.
+Not taken: starting each program by hand. A shared development database in Azure, which needs a connection. Load tests only before go-live, when a slow design is expensive to change.
+
+### D18. The page uses Angular Material with a calm, neutral look
+Why: black, white and grey, with colour only where it means something. Material comes from the Angular team and has the forms, lists and dialogs the app will need. The wording is plain. Fonts come from our own server, so no employee's browser contacts Google.
 Not taken: Material's standard look, and a look close to Microsoft 365.
 
-### D14. English now, ready for French and Kannada
+### D19. English now, ready for French and Kannada
 Why: other languages are required later, and marking texts from the first page is cheap. A missing translation stops the build.
 Not taken: Transloco, which switches the language without a reload but puts keys instead of sentences into the code. Marking texts later, which means going through every page again.
 
-### D15. Aspire starts everything locally with rootless Podman
-Why: one command, no paid service, and the same database engine as in Azure.
-Not taken: starting each program by hand. A shared development database in Azure, which costs money and needs a connection.
-
-### D16. The conversation list stays visible on the left
+### D20. The conversation list stays visible on the left
 Why: people know this layout from Teams and other chat tools, and going back to an earlier question takes one click.
 Not taken: the list behind a button on every screen, which gives the chat more room but hides that earlier conversations exist.
 
-### D17. Every member of the tenant can sign in, guests can't
-Why: the tool is for all employees. Guests are people from outside, and the app will hold internal documents.
-Not taken: a list of allowed people, which someone has to keep up to date. It can still be switched on in Entra for a pilot.
+### D21. Every member of the tenant can sign in, guests can't
+Why: the documents agent is for all employees. Guests are people from outside, and the app will hold internal documents.
+Not taken: a list of allowed people, which someone has to keep up to date. Entra can still switch it on for a pilot, or for a later agent that isn't for everyone.
 
-### D18. A session lasts 8 hours at most
+### D22. A session lasts 8 hours at most
 Why: that covers a working day, and signing in again rarely needs a password because Entra remembers the person.
 Not taken: sessions that are renewed without end, which stay open on a forgotten computer.
 
-### D19. Conversations can't be deleted or renamed yet
-Why: deleting has to respect retention and holds, which come with part 5. The first question is a good enough name.
+### D23. Conversations can't be deleted or renamed yet
+Why: deleting has to respect retention and holds, which come with part 6. The first question is a good enough name.
 Not taken: a delete button now, which would remove what the company may have to keep.
 
 ## Settles
 
-All decisions below were made in the same brainstorm. They go into the decisions pull request together, including those for later parts. While a later part is being designed, it can still challenge them.
+All of these come from the same brainstorm. They go into the decisions pull request together, including those for later parts. While a later part is being designed, it can still challenge them.
 
 **ADRs this part needs**
 
+- One design runs as many systems: every application that should be intelligent gets its own agent, page and data
+- What counts when designs compete, in this order: who may see what, right answers, easy to extend, speed, easy to look after. Cost doesn't decide.
+- Everything is developed and load-tested on one computer first, in containers that Aspire starts with rootless Podman
 - Angular for the app
-- .NET 11 for the BFF, the API and all other services
-- Aspire with rootless Podman runs everything locally
-- The BFF signs people in, and the API holds every rule
+- .NET 11 for all services
+- The BFF signs people in, and the services behind it hold every rule
+- Each service has its own database, and no service reads another one's
 - Entra ID for sign-in, departments and levels from linked Entra groups, and the app roles Administrator and Compliance
-- Azure SQL for people, access rules, conversations and document information, Blob Storage for PDF files, Cosmos DB for an agent's own working data once it needs some
+- Azure SQL for the data of the services, Blob Storage for files and full LLM records, Cosmos DB for an agent's own working data once it needs some
 - EF Core 11 for all access to Azure SQL
 - NgRx SignalStore for state that several components share
 - Angular's own translation from the first page on
-- The assistant is a library inside the API, built with Microsoft Agent Framework, without direct access to the database
+- The agent is a library inside the chat service, built with Microsoft Agent Framework, without direct access to a database
+- The page sends only the new question, and the chat service keeps the conversation
+- An answer is a list of blocks, and A2UI brings tables, filters and later forms in three steps
 - Only the person who asked can open a conversation, except for a compliance case that a second member has approved
-- Every LLM call is recorded in full in our database, and telemetry gets numbers and an ID
+- Every LLM call is recorded in full in our own storage, and telemetry gets numbers and an ID
 - Each reply records its outcome, documents, time and tokens, and reports use these numbers
-- An append-only audit log from the first day
+- Every change saves its audit entry in the same step, and one shared log that nobody can change collects them from all systems
 - A public repository, and a separate private one for deployment
 
 **ADRs for later parts**
 
 - A document's place decides who approves it, and its chosen audience decides who can open it
-- A translation belongs to its original, and the chatbot reads only the original
+- The owner of a file decides who may read it, and our search can work for files that live in another application
+- A translation belongs to its original, and search and the agent read only the original
 - A separate background service reads and vectorizes uploaded files
+- Regular search and AI mode use one search service, and people choose for each question
 - Services tell each other what happened through events, with Dapr over Azure Service Bus, and save each event together with the change
 - A notification service owns emails and alerts in the app
 - Emails go through SharpMail, which we improve at its source instead of working around it
 - Nothing is really deleted until the retention period ends, and a hold blocks deletion beyond that
-- A separate monitoring service for compliance
+- One monitoring service of our own for compliance, shared by all systems
+- Agents reach data only through MCP, with tools that only read
+- Nobody connects to the database of a company application
+- Questions about business numbers go to the agent of Snowflake or Databricks
+- One orchestrator asks the agents, owns no data and decides about no access, and agents talk to each other through A2A
 - Azure Container Apps for hosting, with only the BFF reachable from outside
 
 **Standards**
 
 - Controllers contain no logic
 - Every access rule has two tests: one person who may, and one who may not
-- The API sends codes, and the app turns them into sentences
+- Services send codes, and the app turns them into sentences. Emails are the only exception.
 - "Not allowed" gets the same answer as "not found"
 - Every text in the app is marked for translation
 - Colours, fonts and sizes come from the theme, and Material is changed only through its supported settings
