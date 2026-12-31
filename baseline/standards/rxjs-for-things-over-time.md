@@ -5,9 +5,9 @@ RxJS handles what arrives piece by piece or depends on timing, such as a reply t
 
 ## Snippets
 ```ts
-readonly words$ = this.chat.ask(question);                        // yes: arrives word by word
-readonly conversations = signal<Conversation[]>([]);              // yes: state
-readonly conversations$ = new BehaviorSubject<Conversation[]>([]);  // no: state in RxJS
+readonly words$ = this.chat.ask(question);        // yes: arrives word by word
+readonly menuOpen = signal(false);                // yes: state inside one component
+readonly menuOpen$ = new BehaviorSubject(false);  // no: state in RxJS
 ```
 
 ## Checked by

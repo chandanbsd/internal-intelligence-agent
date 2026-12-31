@@ -10,7 +10,7 @@ A controller reads the request, calls one method and turns the result into a res
 public async Task<ActionResult<ConversationResponse>> Open(Guid id, CancellationToken stop)
 {
     var found = await conversations.OpenAsync(id, User.ToPerson(), stop);
-    return found is null ? NotFound() : Ok(found);
+    return found is null ? NotFound(new { code = "notFound" }) : Ok(found);
 }
 
 // no: a rule in the controller

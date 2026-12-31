@@ -1,7 +1,7 @@
 # Every LLM call is recorded in full, in our own storage
 
 ## Decision
-Everything an LLM got and returned is saved in our own Blob Storage. The chat service can only write these records, and only the monitoring service can read them. Telemetry and logs get numbers and an ID, never a question, a reply, a name or a token.
+From part 4 on, everything an LLM got and returned is saved in our own Blob Storage. From the start, telemetry and logs get numbers and an ID, never a question, a reply, a name or an access token.
 
 ## Why
-Compliance can find out what really happened. The texts have a single door, which asks for a reason and logs who looked.
+Compliance can find out what really happened. Every look at these texts follows our own rules and shows up in the audit log.

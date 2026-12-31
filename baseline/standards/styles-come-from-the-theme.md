@@ -15,7 +15,7 @@ color: #4a525b;
 ```
 
 ## Checked by
-Stylelint refuses literal colours and text sizes, and Material's inner classes. It doesn't read styles inside TypeScript, so components keep them in `.scss` files.
+Stylelint refuses literal colours, fonts, text sizes and corners, and Material's inner classes. It doesn't read styles inside TypeScript, so components keep them in `.scss` files.
 
 ## Exceptions
 None.
