@@ -1,7 +1,7 @@
 # 00001 Sign-in and chat page
 date: 2026-12-31
 
-The company gets one intelligence that grows agent by agent. Every application that should be intelligent gets its own agent, with its own page and data. Later, an orchestrator asks all of them on one combined page.
+The company gets one intelligence that grows agent by agent. Every application that should be intelligent gets its own agent, with its own page and data. Most of them we build, others already exist and get connected, such as Snowflake's. Later, an orchestrator asks all of them on one combined page.
 
 The first agent answers questions from company documents. It's built in six parts:
 
@@ -12,7 +12,7 @@ The first agent answers questions from company documents. It's built in six part
 5. Notifications
 6. Compliance
 
-After that come a second agent, business numbers from Snowflake or Databricks, and the orchestrator. Each part gets its own file here, and a later one may change what an earlier one built.
+After that come a second agent, the ready-made agent of Snowflake or Databricks for business numbers, and the orchestrator. Each part gets its own file here, and a later one may change what an earlier one built.
 
 This part builds everything a question passes through, with a fixed test reply where the LLM will be. Every later agent uses the same pieces.
 
@@ -191,7 +191,7 @@ Why: every layer can be built and tested before an LLM adds its own uncertainty.
 Not taken: a reply made up in the page, which tests nothing behind it. A local LLM from the start, because wrong answers and broken plumbing would be hard to tell apart.
 
 ### D12. The agent is a library of its own inside the chat service
-Why: it's built with Microsoft Agent Framework and can't reach the database, so it can't bypass the access rules. A build check enforces this. Later it gets data only through tools that check the person again.
+Why: it's built with Microsoft Agent Framework and can't reach the database, so it can't bypass the access rules. A build check enforces this. Later it gets data only through tools that check the person again. The chat service only knows "ask the agent, get its reply piece by piece". So in another system, a ready-made agent can take its place.
 Not taken: agent code in the business layer, where nothing would keep it away from the data. One more service just for the agent, because the chat service already is that service: every later agent runs in its own copy of it.
 
 ### D13. Only the person who asked can open a conversation
@@ -256,7 +256,7 @@ All of these come from the same brainstorm. They go into the decisions pull requ
 - EF Core 11 for all access to Azure SQL
 - NgRx SignalStore for state that several components share
 - Angular's own translation from the first page on
-- The agent is a library inside the chat service, built with Microsoft Agent Framework, without direct access to a database
+- The agent is a library inside the chat service, built with Microsoft Agent Framework, without direct access to a database. A ready-made agent can take its place.
 - The page sends only the new question, and the chat service keeps the conversation
 - An answer is a list of blocks, and A2UI brings tables, filters and later forms in three steps
 - Only the person who asked can open a conversation, except for a compliance case that a second member has approved
@@ -279,7 +279,7 @@ All of these come from the same brainstorm. They go into the decisions pull requ
 - One monitoring service of our own for compliance, shared by all systems
 - Agents reach data only through MCP, with tools that only read
 - Nobody connects to the database of a company application
-- Questions about business numbers go to the agent of Snowflake or Databricks
+- Ready-made agents join our own ones where they know their data better, first the one of Snowflake or Databricks for business numbers
 - One orchestrator asks the agents, owns no data and decides about no access, and agents talk to each other through A2A
 - Azure Container Apps for hosting, with only the BFF reachable from outside
 
