@@ -138,7 +138,7 @@ erDiagram
 - [ ] One command starts everything on a developer's computer. It needs no paid service, and only the sign-in needs the internet.
 - [ ] A script sets up a development tenant with the app registrations and made-up people, for one system or for two. Running it again changes nothing.
 - [ ] Every pull request is built and tested. That includes the access rules against a real database, translation marks, accessibility, vulnerable packages and secrets.
-- [ ] On the development Mac, 28 questions a second for ten minutes and then 80 a second for ten minutes are all answered word by word. That's the average and the peak of 10,000 people.
+- [ ] On the development Mac, 28 questions a second for ten minutes and then 80 a second for ten minutes are all answered word by word. That's the average and the peak of 10,000 people. For 95 of 100 questions, our own programs add less than 0.2 seconds before the first word.
 - [ ] Changes reach `main` only through a pull request whose checks pass.
 - [ ] The repository contains no secrets and nothing about the company.
 
